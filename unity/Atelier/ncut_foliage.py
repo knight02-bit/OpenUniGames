@@ -56,9 +56,9 @@ BUSHES = set(
 )
 
 
-def parts():
+def parts(document="NcutGardens", stock_filter=None):
     """Only inspect pigments and the triangles carrying them, in Unity world axes."""
-    with gzip.open(ROOT / "Exports/NcutGardens.folio", "rb") as f:
+    with gzip.open(ROOT / f"Exports/{document}.folio", "rb") as f:
 
         def integer():
             return unpack("<i", f.read(4))[0]
@@ -79,7 +79,10 @@ def parts():
             for _ in range(slots):
                 stock = text()
                 indices = np.frombuffer(f.read(integer() * 4), dtype="<i4").reshape(-1, 3)
-                if name not in BEDS and stock != "Leaf":
+                if stock_filter is not None:
+                    if stock != stock_filter:
+                        continue
+                elif name not in BEDS and stock != "Leaf":
                     continue
                 assert parent == -1 and np.allclose(pose, [0, 0, 0, 1, 1, 1, 1])
                 triangles = vertices["f0"][indices] + (x, y, z)

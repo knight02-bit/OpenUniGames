@@ -18,6 +18,7 @@
 【数据和纸景】
 - 沿用正门中轴 X = 0、出生点 (X, Z) = (0, -55)，面向北。Blender 的东、北、高对应 Unity 的 X、Z、Y。现有坐标已完成平移，勿再次套用 92.02 米偏移。道路交叉处两条折线都要插入相同顶点。桥下保持 street，折返桥梯用 levels 表示逐点标高，高台门点核对 approach、Deck 与 PaperVolume。
 - 对照 Assets/Campuses/Resources/NcutPlan.json 与 Assets/Community/Resources/Services/Packs-v3/ncut.json。当前第 8 版有 80 个地点、39 枚纸印。保持两边版次、地点 ID 和顺序一致，保留既有门点与纸印编号。新增地点排在末尾，变更数据结构时提交旧档迁移与回归方案。核对 NcutInk.png 的北向和边界、NcutSeals.png 的印位以及纸印簿从第 20 枚（Practice）翻到第 21 枚（First）的顺序。
+- 楼群或庭园重新导出后，在 unity 目录运行 python Atelier/ncut_paper.py，同步门窗、灯罩、长椅和路边细节。保留校名石整石外观，核对窗饰朝向和地面贴合，沿用原纸张着色与人物、提灯透视。不要给装饰另加碰撞或改变建筑轮廓。
 - 按制作说明用 Atelier/press.py 导出受影响的 .folio，再用 Press.Import 导入对应裁片。重导庭园后运行 python Atelier/ncut_foliage.py 生成 Assets/Campuses/Resources/NcutFoliage.bytes。核对六路原有 427 株行道树的树种和位置，保留银杏扇叶、法桐裂叶、国槐复叶、玉兰宽叶、松针与垂柳。近景折叶共用风动和透视，原纸模负责远景、投影与碰撞。用同机位对比远近切换、树冠净空与帧耗。
 
 【验收与交付】

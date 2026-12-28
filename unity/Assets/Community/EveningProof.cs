@@ -278,6 +278,16 @@ internal sealed class EveningProof : MonoBehaviour
             previous=index;
             Check(visitor.AtNcutStop(id,-1),"walk to "+id);
             if (returning) continue;
+            if (id=="Dunpin")
+            {
+                var stock=visitor.halls.Part("Dunpin").GetComponent<MeshRenderer>().sharedMaterial;
+                var ground=visitor.gardens.Part("Ground").GetComponent<MeshRenderer>().sharedMaterial;
+                var folds=visitor.eye.GetComponent<NcutFoliage>();
+                Check(stock.shader.name=="Foldbook/NcutPaper" && ground.shader==stock.shader &&
+                      stock.GetFloat("_Mask")>.5f && stock.GetTexture("_Skyline") && ground.GetTexture("_Courses") &&
+                      (!SystemInfo.supportsInstancing || (folds && folds.VisibleTrim>0)),
+                      "Ncut entrance paper, ground and near trim");
+            }
             if (id=="Lingxiu")
             {
                 Check(visitor.NcutGroveViewClear(),"Ncut clear sight through Lingxiu grove");

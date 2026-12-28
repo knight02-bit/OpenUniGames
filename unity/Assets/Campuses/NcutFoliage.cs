@@ -10,6 +10,7 @@ internal sealed class NcutFoliage : MonoBehaviour
     sealed class Batch
     {
         internal Mesh mesh;
+        internal bool rigid, facade;
         internal float reach;
         internal readonly Matrix4x4[] visible=new Matrix4x4[256];
         internal int count;
@@ -56,10 +57,14 @@ internal sealed class NcutFoliage : MonoBehaviour
     Camera eye;
     RenderParams paper;
     Material autumn;
+    RenderParams card;
+    NcutPaper prints;
 
-    internal void Initialize(Camera cameraEye, PaperModel gardens)
+    internal void Initialize(Camera cameraEye, PaperModel halls, PaperModel gardens)
     {
         eye=cameraEye;
+        var stock=halls.Part("Dunpin").GetComponent<MeshRenderer>().sharedMaterial;
+        prints=new NcutPaper(halls,gardens);
         var leaf=gardens.Part("Ginkgo").GetComponent<MeshRenderer>().sharedMaterial;
         // Pulp applies the generic spring tint above .9. Keep the printed
         // autumn pigments and the same breeze on the core and its new folds.
@@ -78,15 +83,26 @@ internal sealed class NcutFoliage : MonoBehaviour
             camera=eye, shadowCastingMode=ShadowCastingMode.Off, receiveShadows=true,
             lightProbeUsage=LightProbeUsage.Off
         };
+        card=paper;
+        card.material=stock;
+        Read("NcutFoliage",false);
+        if (card.material.enableInstancing) Read("NcutTrim",true);
+    }
+
+    void Read(string resource, bool rigid)
+    {
         var grid=new Dictionary<Vector2Int,Cell>();
-        var data=Resources.Load<TextAsset>("NcutFoliage");
+        var data=Resources.Load<TextAsset>(resource);
         using var input=new BinaryReader(new MemoryStream(data.bytes));
         if (input.ReadUInt32()!=0x3146434e) throw new InvalidDataException("Expected NCF1");
         int kinds=input.ReadInt32();
         for (int i=0;i<kinds;i++)
         {
             string kind=input.ReadString();
-            var batch=new Batch { reach=input.ReadInt32() };
+            var batch=new Batch {
+                reach=input.ReadInt32(), rigid=rigid,
+                facade=rigid && (kind is "reveal" or "blind" or "linen" or "pull" or "rail")
+            };
             batches.Add(batch);
             int vertices=input.ReadInt32(), instances=input.ReadInt32();
             batch.mesh=ReadPaper(input,kind,vertices);
@@ -128,13 +144,14 @@ internal sealed class NcutFoliage : MonoBehaviour
 
 #if CAMPUS_PLAYTEST || UNITY_EDITOR
     internal int VisibleFolds { get; private set; }
+    internal int VisibleTrim { get; private set; }
 #endif
 
     void LateUpdate()
     {
         if (!eye.isActiveAndEnabled) return;
 #if CAMPUS_PLAYTEST || UNITY_EDITOR
-        VisibleFolds=0;
+        VisibleFolds=VisibleTrim=0;
 #endif
         Vector3 at=eye.transform.position;
         GeometryUtility.CalculateFrustumPlanes(eye,planes);
@@ -145,8 +162,20 @@ internal sealed class NcutFoliage : MonoBehaviour
             foreach (var sprig in cell.items)
             {
                 var batch=sprig.batch;
-                float distance=(at-sprig.centre).sqrMagnitude;
+                Vector3 sight=at-sprig.centre;
+                float distance=sight.sqrMagnitude;
                 if (distance>=batch.reach*batch.reach || !GeometryUtility.TestPlanesAABB(planes,sprig.bounds)) continue;
+                // Fixed trim must stay registered with its parent wall or step.
+                if (batch.rigid)
+                {
+                    if (batch.facade && sight.x*sprig.pose.m02+sight.z*sprig.pose.m22<=0) continue;
+                    batch.visible[batch.count++]=sprig.pose;
+#if CAMPUS_PLAYTEST || UNITY_EDITOR
+                    VisibleTrim++;
+#endif
+                    if (batch.count==batch.visible.Length) batch.Flush(card);
+                    continue;
+                }
                 // Retract into the parent crown before dropping an instance.
                 float t=Mathf.Sqrt(distance)/batch.reach;
                 float size=Mathf.SmoothStep(1,0,Mathf.InverseLerp(.64f,1,t));
@@ -163,11 +192,12 @@ internal sealed class NcutFoliage : MonoBehaviour
                 if (batch.count==batch.visible.Length) batch.Flush(paper);
             }
         }
-        foreach (var batch in batches) batch.Flush(paper);
+        foreach (var batch in batches) batch.Flush(batch.rigid?card:paper);
     }
 
     void OnDestroy()
     {
+        prints?.Dispose();
         if (autumn) Destroy(autumn);
         foreach (var batch in batches) if (batch.mesh) Destroy(batch.mesh);
     }
