@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#fff9e9">
+  <title>北方工业大学 · 石景山校区 | 折纸高校</title>
+<meta name="description" content="在纸艺世界里漫游北方工业大学石景山校区，沿银杏路散步，乘纸鹤飞到毓秀园。非官方校园作品。">
+<meta property="og:title" content="折纸高校 · 北方工业大学">
+<meta property="og:image" content="https://knight02-bit.github.io/OpenUniGames/Flight.jpg">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cpath fill='%23e53c2a' d='M2 27L63 4 46 60 31 41 19 51 17 34Z'/%3E%3Cpath fill='%23fffbed' d='M17 34L58 8 26 38 19 51Z'/%3E%3C/svg%3E">
+  <style>:root {
+  color-scheme: light;
+  --paper:#fffbed; --ink:#392536; --sea:#173451; --sun:#ffd246; --red:#e53c2a;
+  --seal:#a72a21; --note:#66544b; --line:#cfb995; --table:#193953;
+  --shade:#0d1f2c66; --air:#f8ecca; --tape:#f6cd75cb; --fiber:#a87a3815;
+  --step:.25rem; --s:.5rem; --m:1rem; --l:1.5rem; --xl:2.25rem;
+  --tap:2.75rem; --body:1rem; --fine:.875rem; --micro:.75rem;
+  --space:clamp(1.25rem,5.4vmin,4rem);
+  --display:"Songti SC","STSong","Noto Serif CJK SC","Source Han Serif SC",SimSun,serif;
+  font:100%/1.55 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;
+  color:var(--ink); background:var(--table);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{width:100%;height:100%}
+body,figure,h1,p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;padding:var(--s) var(--m);min-height:var(--tap);min-width:var(--tap)}
+button:focus-visible{outline:var(--step) solid var(--sun);outline-offset:var(--step)}
+button:active{transform:translateY(.125rem)}
+button:disabled{opacity:.65;cursor:wait}
+#stage,#arrival,#rotation{position:fixed;inset:0}
+#stage{background:var(--table);isolation:isolate}
+#unity-canvas{
+  position:absolute;inset:0;width:100%;height:100%;border:none;
+  touch-action:none;display:block;outline-color:transparent;
+}
+#unity-canvas:focus-visible{outline:2px solid var(--sun);outline-offset:-2px}
+#player-id{
+  position:absolute;appearance:none;outline:none;border:0;border-bottom:2px solid var(--line);border-radius:0;
+  font:inherit;line-height:1.2;color:var(--ink);background:var(--air);caret-color:var(--red);
+  padding:0 .6em;box-shadow:none;
+}
+#player-id:focus{border-color:var(--red)}
+#expand,#warning{position:absolute;bottom:max(var(--s),env(safe-area-inset-bottom));background:var(--paper);color:var(--sea)}
+#expand{right:max(var(--s),env(safe-area-inset-right));padding:.625rem;line-height:0;opacity:.68}
+#expand svg{width:var(--l)}
+#expand:hover,#expand:focus-visible{opacity:1}
+#stage:fullscreen #expand svg{transform:scale(.8)}
+#warning{left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:var(--s);width:max-content;max-width:87%;padding-left:var(--m);box-shadow:0 3px 9px var(--shade)}
+#warning button{background:var(--air)}
+#warning button:hover{background:var(--sun)}
+#rotation{display:none;align-content:center;justify-items:center;gap:var(--l);color:var(--paper);background:var(--sea)}
+#rotation svg{width:5rem;color:var(--sun)}
+@media(orientation:portrait) and (pointer:coarse){
+  .playing #rotation{display:grid}
+  .playing #expand{display:none}
+}
+#arrival{display:grid;overflow:auto;align-items:center;background:#e9debf;color:#193c38;padding:clamp(12px,4.8vw,84px);background-image:radial-gradient(ellipse at 25% 8%,#fff9df94,transparent 65%),repeating-linear-gradient(114deg,#b8824509 0 1px,transparent 1px 5px)}
+.fold{position:relative;width:100%;max-width:1350px;display:grid;grid-template-columns:43% 57%;grid-template-rows:auto 1fr auto;margin:auto;background:#fff9e9;box-shadow:0 1px 1px #5b3b2214,0 5px #eee4c9,0 6px #aa844c45,0 26px 70px #5c421c35;isolation:isolate}
+.fold:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.105;background-image:url(grain.svg);z-index:-1}
+header,.left,footer{padding-inline:clamp(24px,4.4vw,72px)}
+header,.district,footer,footer div,#status,.caption,#go{display:flex;align-items:center}
+header{padding-block:clamp(22px,4.6vh,56px);gap:12px;letter-spacing:.14em}
+header b{font:700 clamp(19px,1.5vw,25px) var(--display);white-space:nowrap}
+header span{font-size:13px;border-left:1px solid #cbbda0;padding-left:15px;color:#706348;white-space:nowrap}
+header svg{margin-left:-5px}
+.left{padding-block:clamp(20px,4.7vw,75px);padding-right:0;align-self:center;position:relative;z-index:1}
+.district{letter-spacing:.18em;font-size:clamp(14px,1.15vw,17px);color:#a34223;font-weight:600;gap:14px}
+.district i{display:inline-block;width:28px;height:2px;background:#b04a25}
+h1{font:700 clamp(34px,5vw,76px)/1.32 var(--display);letter-spacing:.016em;margin:.24em 0 .08em;white-space:nowrap}
+.english{font:clamp(10px,.98vw,15px)/1.4 Georgia,serif;letter-spacing:.085em;text-transform:uppercase;color:#576452}
+.invite{margin:clamp(22px,3vw,45px) 0;font-size:clamp(14px,1.2vw,18px);line-height:2;color:#514630}
+#ticket{min-height:88px;max-width:88%}#go,#retry{background:#a43b20;color:#fffbeb;padding:.88em 1.6em;gap:38px;font-weight:600;border-radius:4px;letter-spacing:.17em;font-size:18px;box-shadow:0 3px 0 #742d17;transition:background .15s}
+#go:hover,#retry:hover{background:#87321d}#go:hover svg{transform:translateX(3px)}#size{display:block;font-size:12px;color:#746748;margin-top:17px}
+#loading{max-width:350px;padding:6px 0}#status{justify-content:space-between;gap:10px;font-weight:600;font-size:15px;min-height:28px}#percentage{font:600 18px Georgia;color:#9a4223}
+#rail{height:6px;background:#e6dcbe;margin:12px 0;border-radius:3px}#advance{height:100%;display:block;background:#b64623;width:0;transition:width .25s;border-radius:3px}
+#retry{margin-top:12px;font-size:15px}
+figure{grid-column:2;grid-row:1/4;position:relative;overflow:hidden;margin:0;background:#d5ae6b;clip-path:polygon(7% 0,100% 0,100% 100%,0 100%,2.2% 67%,1.7% 66%,3.2% 51%,3% 49%,5.1% 26%,4.65% 25%)}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.caption{position:absolute;inset:auto 0 0;justify-content:space-between;gap:12px;padding:62px 5% 22px 9%;background:linear-gradient(transparent,#112f32b0);color:white;font-size:14px;letter-spacing:.14em}
+#pause{background:#14272170;color:white;border-radius:50%;padding:0;border:1px solid #ffffffab;letter-spacing:0;font:14px system-ui}
+#pause:hover{background:#112821}
+footer{padding-right:0;flex-wrap:wrap;gap:10px 22px;color:#71654f;font-size:12px;padding-block:24px}
+footer div{gap:20px}a{color:inherit;text-underline-offset:4px}a:hover{color:#ae4220}
+@media(max-width:800px) and (orientation:portrait),(max-width:660px){
+ #arrival{padding:14px}.fold{display:flex;flex-direction:column;max-width:590px}
+ header{padding:12px 24px;gap:10px}header svg{width:40px}header b{font-size:19px}
+ figure{height:clamp(155px,30svh,340px);clip-path:polygon(0 0,100% 0,100% 96%,60% 99%,48% 98%,0 100%)}
+ .caption{padding:30px 5% 12px;font-size:12px}
+ .left{padding:22px 24px 12px;align-self:stretch}.district{font-size:13px}
+ h1{font-size:clamp(30px,9.6vw,54px)}.english{font-size:clamp(8px,2.46vw,13px)}
+ .invite{margin:16px 0;font-size:clamp(12px,3.55vw,16px);line-height:1.8}
+ #go{width:100%;justify-content:center;padding:.65em;font-size:17px}#ticket{max-width:none;min-height:72px}#size{margin-top:10px}
+ footer{padding:12px 24px 18px;font-size:11px}
+}
+@media(orientation:landscape) and (max-height:545px) and (min-width:661px){
+ #arrival{padding:10px}.fold{grid-template-columns:46% 54%}header{padding-block:4px}header svg{width:32px}
+ .left{padding-block:8px}h1{font-size:36px}.invite{margin:10px 0;line-height:1.5;font-size:13px}
+ #go{font-size:15px;padding:8px 18px}#size{margin-top:8px;font-size:11px}#ticket{min-height:60px}footer{padding-block:7px;gap:3px 12px;font-size:10px}
+}
+@media(min-width:801px) and (min-height:546px){
+ #arrival{padding-block:clamp(16px,4vh,58px)}
+ header{padding-block:clamp(16px,3.3vh,43px)}
+ .left{padding-block:clamp(12px,min(5.4vh,4.7vw),75px)}
+ footer{padding-block:clamp(15px,2.8vh,28px)}
+ .invite{margin:min(4vh,3vw) 0}
+}
+@media(min-width:801px) and (max-height:665px) and (min-height:546px){
+ #arrival{padding-block:12px}.left{padding-block:14px}h1{font-size:min(5vw,9vh)}.invite{margin:17px 0}header,footer{padding-block:12px}
+}
+@media(min-width:1500px){h1{font-size:74px}.left,header,footer{padding-left:64px}}
+@media(prefers-reduced-motion:reduce){#advance,#go{transition:none}}
+
+</style>
+</head>
+<body>
+  <main id="stage" aria-label="折纸高校 北方工业大学石景山校区">
+    <canvas id="unity-canvas" width="1280" height="720" tabindex="0" aria-label="折纸高校 北方工业大学石景山校区"></canvas>
+    <input id="player-id" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" hidden>
+    <section id="arrival" aria-labelledby="title">
+  <article class="fold">
+    <header>
+      <svg width="54" height="38" viewBox="0 0 88 54" aria-hidden="true"><path fill="#ac3b21" d="M0 24 13 13 40 31 86 6 55 43 35 42 13 19Z"/><path fill="#eb9632" d="M17 0 55 32 35 42Z"/><path fill="#852d1b" d="M35 42 55 32 47 47Z"/><path fill="#d57128" d="M40 19 60 1 53 29Z"/></svg>
+      <b>折纸高校</b><span>校园漫游</span>
+    </header>
+    <figure>
+      <video id="flight" poster="Flight.jpg" muted loop playsinline preload="none" aria-label="纸鹤飞过金黄的银杏路与校园楼宇"></video>
+      <div class="caption"><span>实机画面　·　乘鹤看秋</span><button id="pause" aria-label="播放预览" title="播放预览">▶</button></div>
+    </figure>
+    <div class="left">
+      <div class="district"><i></i>北京　石景山校区</div>
+      <h1 id="title">北方工业大学</h1>
+      <div class="english" lang="en">North China University of Technology</div>
+      <p class="invite">走过金黄的银杏路，穿过毓秀园的月亮门。<br>或乘一只纸鹤，从空中重游北工大。</p>
+      <div id="ticket">
+        <button id="go">进入校园 <svg width="28" height="18" viewBox="0 0 28 18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M1 9H26M18 1L26 9L18 17"/></svg></button>
+        <div id="loading" hidden>
+          <div id="status" role="status"><span id="message">正在展开校园</span><output id="percentage">0%</output></div>
+          <div id="rail" role="progressbar" aria-labelledby="message" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span id="advance"></span></div>
+          <button id="retry" hidden>重新加载</button>
+        </div>
+        <small id="size">首次加载约 159 MiB，建议使用电脑浏览器</small>
+        <noscript>请开启 JavaScript 后重新加载。</noscript>
+      </div>
+    </div>
+    <footer>
+      <span>非官方校园作品　·　进度保存在当前浏览器</span>
+      <div><a href="https://github.com/knight02-bit/OpenUniGames/tree/campus/ncut" target="_blank" rel="noopener">项目源码</a>
+      <a href="credits.html" target="_blank" rel="noopener">署名与许可</a></div>
+    </footer>
+  </article>
+</section>
+
+<aside id="rotation"><svg viewBox="0 0 80 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><rect x="10" y="27" width="60" height="33" rx="5"/><path d="M61 42v4M19 17Q38 0 57 17M44 17h13V5"/></svg>请将设备横过来游玩</aside>
+    <button id="expand" aria-label="全屏游玩" title="全屏游玩" hidden>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg>
+    </button>
+    <aside id="warning" role="status" hidden><span></span><button aria-label="继续散步">×</button></aside>
+  </main>
+  <script id="configuration" type="application/json">{"game":{"companyName":"Paper Studio","productName":"折纸高校-众创版","productVersion":"0.5.0","streamingAssetsUrl":"StreamingAssets"},"files":{"frameworkUrl":[{"path":"Build/f61e01c365da74a4bb37ffa2.bin","bytes":90659}],"codeUrl":[{"path":"Build/5a33a47a5b24a4898a2416d2.bin","bytes":3145728},{"path":"Build/93e8edfc55dd98ee76a2714e.bin","bytes":3145728},{"path":"Build/56454e67db21293ce97a7232.bin","bytes":3145728},{"path":"Build/60c1d53a3702ad8ad327a4cf.bin","bytes":1343197}],"dataUrl":[{"path":"Build/ad5d2aaf02c7cd4996875fba.bin","bytes":3145728},{"path":"Build/5392882f58f51b2e41097843.bin","bytes":3145728},{"path":"Build/377e6456b5c5507fa5283de6.bin","bytes":3145728},{"path":"Build/9d0c6eea83fc3d93a63f48e4.bin","bytes":3145728},{"path":"Build/5982e729a252034125ee89e9.bin","bytes":3145728},{"path":"Build/39d4bd5c7505a6f45ec44a06.bin","bytes":3145728},{"path":"Build/100a628a13497e36bdab2e1a.bin","bytes":3145728},{"path":"Build/1677e4630bbe6570759e1e16.bin","bytes":3145728},{"path":"Build/9c562266110d42e8ce7698fb.bin","bytes":3145728},{"path":"Build/e56f85502ed99e67da7f139e.bin","bytes":3145728},{"path":"Build/7857c3b0fb45aee742df178b.bin","bytes":3145728},{"path":"Build/3e5d19bfb881b5d90e4b4548.bin","bytes":3145728},{"path":"Build/ed23c711f69ba1c2033cb1de.bin","bytes":3145728},{"path":"Build/30601e799030197d23c9c335.bin","bytes":3145728},{"path":"Build/52bf3cbf907cbd6b91d54f4c.bin","bytes":3145728},{"path":"Build/7b1bc9fbc49457a86ea00ab6.bin","bytes":3145728},{"path":"Build/fc26e0df83bc015689a752b4.bin","bytes":3145728},{"path":"Build/7797a3ddde5630368f7810e4.bin","bytes":3145728},{"path":"Build/4b68b940003a6c302d569458.bin","bytes":3145728},{"path":"Build/4436c0f7ab9523b408ab9d16.bin","bytes":3145728},{"path":"Build/ff24c01f9b757382648098a6.bin","bytes":3145728},{"path":"Build/5975da29bf92929658011e8e.bin","bytes":3145728},{"path":"Build/ed0e626e7502868e89a6874c.bin","bytes":3145728},{"path":"Build/1daafa1464d6ed87ffd9b1c5.bin","bytes":3145728},{"path":"Build/3f53698ad4bc2372cae76a25.bin","bytes":3145728},{"path":"Build/6fce229eb9ea06526c43b169.bin","bytes":3145728},{"path":"Build/0317e93a255f733d376c72c9.bin","bytes":3145728},{"path":"Build/6b34f2700b48d5c48423afff.bin","bytes":3145728},{"path":"Build/bd750873350c8f34e48d6166.bin","bytes":3145728},{"path":"Build/c6640657cb1e35c8f5f9aea4.bin","bytes":3145728},{"path":"Build/76094e980a3781372ed5b5e9.bin","bytes":3145728},{"path":"Build/62f06ff7b36ade0b6acbfc5a.bin","bytes":3145728},{"path":"Build/50a09c96091db301bbeef471.bin","bytes":3145728},{"path":"Build/046a92e27b9a581f0b82edd8.bin","bytes":3145728},{"path":"Build/0108d14313621d3ec09f79b9.bin","bytes":3145728},{"path":"Build/1ca868c860df7fc77d80620f.bin","bytes":3145728},{"path":"Build/9eabea176868a21d32d33e25.bin","bytes":3145728},{"path":"Build/4383c845422198db180a5340.bin","bytes":3145728},{"path":"Build/80f84afb7a11f235cdb44f74.bin","bytes":3145728},{"path":"Build/6b5e9c6fdb83c130feebffe2.bin","bytes":3145728},{"path":"Build/7ca2036b05cc84ad336c3202.bin","bytes":3145728},{"path":"Build/d28dfe15aa19d1f97fe5a76f.bin","bytes":3145728},{"path":"Build/0595239200761a5b3417e71f.bin","bytes":3145728},{"path":"Build/b2ec565eb5e5c2a135082a41.bin","bytes":3145728},{"path":"Build/43feffb8025701254366ab52.bin","bytes":3145728},{"path":"Build/04f148b49669bb4f315cd00b.bin","bytes":3145728},{"path":"Build/7b4c4176e69c723b2e8dbfc7.bin","bytes":3145728},{"path":"Build/c8a2dffd9dd257799958515d.bin","bytes":3145728},{"path":"Build/095046a96eefa8a6ad01ab42.bin","bytes":3145728},{"path":"Build/48b4050f3b9fe78a0665c5f6.bin","bytes":1271179}]},"copy":{"edition":"北方工业大学","location":"石景山校区","scene":"乘鹤看秋","caption":"乘纸鹤飞过北工大的秋日校园","storage":"进度保存在当前浏览器中。","loading":"正在展开校园","booting":"正在翻开第一页","retry":"重新加载","offline":"请通过网页地址访问本游戏。","unsupported":"浏览器未开启三维图形支持。请开启硬件加速或换用新版浏览器。","failed":"校园加载中断，请检查网络后重试。","runtime":"游戏未能继续运行。请关闭其他占用内存的标签页后重试。","storageError":"浏览器未允许保存网站数据，关闭页面后进度可能丢失。","rotate":"请将设备横过来游玩","full":"全屏游玩","leaveFull":"退出全屏","javascript":"请开启浏览器的 JavaScript 后重新加载。","close":"关闭","fullscreenUnavailable":"这个浏览器暂时无法切换全屏。"},"policy":{"partBytes":3145728,"parallel":4,"desktopPixels":1920,"touchPixels":1440,"canvasWidth":1280,"canvasHeight":720,"readTimeoutMs":120000,"foldRatio":0.8,"retryDelayMs":350}}</script>
+  <script>function createUnityInstance(t,n,r=()=>{}){function l(e,t){if(!l.aborted&&n.showBanner)return"error"==t&&(l.aborted=!0),n.showBanner(e,t);switch(t){case"error":console.error(e);break;case"warning":console.warn(e);break;default:console.log(e)}}function o(e){var t=e.reason||e.error,n=t?t.toString():e.message||e.reason||"",r=e.filename||t&&(t.fileName||t.sourceURL)||"",e=e.lineno||t&&(t.lineNumber||t.line)||0,t=t&&t.stack?t.stack.toString():r&&e?"at "+r+":"+e:"";""===n&&(n="An unspecified error occured."),S(n+="\n"+(t=t.startsWith(n)?t.substring(n.length):t).trim(),r,e)}function e(e,t,n){var r=e[t];void 0!==r&&r||(console.warn('Config option "'+t+'" is missing or empty. Falling back to default value: "'+n+'". Consider updating your WebGL template to include the missing config option.'),e[t]=n)}var a,p={canvas:t,webglContextAttributes:{preserveDrawingBuffer:!1,powerPreference:2},wasmFileSize:32438673,cacheControl:function(e){return e==p.dataUrl||p.primaryDataUrls&&p.primaryDataUrls.includes(e)||p.secondaryDataUrls&&p.secondaryDataUrls.includes(e)||e.match(/\.bundle/)?"must-revalidate":"no-store"},streamingAssetsUrl:"StreamingAssets",downloadProgress:{},onProgress:r,deinitializers:[],intervals:{},setInterval:function(e,t){e=window.setInterval(e,t);return this.intervals[e]=!0,e},clearInterval:function(e){delete this.intervals[e],window.clearInterval(e)},preRun:[],postRun:[],print:function(e){console.log(e)},printErr:function(e){console.error(e),"string"==typeof e&&-1!=e.indexOf("wasm streaming compile failed")&&(-1!=e.toLowerCase().indexOf("mime")?l('HTTP Response Header "Content-Type" configured incorrectly on the server for file '+p.codeUrl+' , should be "application/wasm". Startup time performance will suffer.',"warning"):l('WebAssembly streaming compilation failed! This can happen for example if "Content-Encoding" HTTP header is incorrectly enabled on the server for file '+p.codeUrl+", but the file is not pre-compressed on disk (or vice versa). Check the Network tab in browser Devtools to debug server header configuration.","warning"))},locateFile:function(e){return e},disabledCanvasEvents:["contextmenu","dragstart"]};for(a in e(n,"companyName","Unity"),e(n,"productName","WebGL Player"),e(n,"productVersion","1.0"),n)p[a]=n[a];p.streamingAssetsUrl=new URL(p.streamingAssetsUrl,document.URL).href;var i=p.disabledCanvasEvents.slice();function s(e){e.preventDefault()}i.forEach(function(e){t.addEventListener(e,s)}),window.addEventListener("error",o),window.addEventListener("unhandledrejection",o);var d="",c="";function u(e){document.webkitCurrentFullScreenElement===t?t.style.width&&(d=t.style.width,c=t.style.height,t.style.width="100%",t.style.height="100%"):d&&(t.style.width=d,t.style.height=c,c=d="")}document.addEventListener("webkitfullscreenchange",u),p.deinitializers.push(function(){for(var e in p.disableAccessToMediaDevices(),i.forEach(function(e){t.removeEventListener(e,s)}),window.removeEventListener("error",o),window.removeEventListener("unhandledrejection",o),document.removeEventListener("webkitfullscreenchange",u),p.intervals)window.clearInterval(e);p.intervals={}}),p.QuitCleanup=function(){for(var e=0;e<p.deinitializers.length;e++)p.deinitializers[e]();p.deinitializers=[],"function"==typeof p.onQuit&&p.onQuit()};var f,h,m,b,g,w,v,y,k,_={Module:p,SetFullscreen:function(){if(p.SetFullscreen)return p.SetFullscreen.apply(p,arguments);p.print("Failed to set Fullscreen mode: Player not loaded yet.")},SendMessage:function(){if(p.SendMessage)return p.SendMessage.apply(p,arguments);p.print("Failed to execute SendMessage: Player not loaded yet.")},ConnectToProfiler:function(){if(p.ConnectToProfiler)return p.ConnectToProfiler.apply(p,arguments);p.print("Failed to execute ConnectToProfiler: Player not loaded yet.")},StopProfiling:function(){if(p.StopProfiling)return p.StopProfiling.apply(p,arguments);p.print("Failed to execute StopProfiling: Player not loaded yet.")},IsConnectedToProfiler:function(){if(p.IsConnectedToProfiler)return p.IsConnectedToProfiler.apply(p,arguments);p.print("Failed to execute IsConnectedToProfiler: Player not loaded yet.")},Quit:function(){return new Promise(function(e,t){p.shouldQuit=!0,p.onQuit=e})},GetMetricsInfo:function(){var e=Number(p._GetMetricsInfo())>>>0,t=8+e,n=8+t,r=8+n,o=8+r,a=4+o,i=4+a,s=8+i,l=8+s,d=4+l,c=4+d,u=4+c;return{totalWASMHeapSize:p.HEAPF64[e>>3],usedWASMHeapSize:p.HEAPF64[t>>3],totalJSHeapSize:p.HEAPF64[n>>3],usedJSHeapSize:p.HEAPF64[r>>3],pageLoadTime:p.HEAPU32[o>>2],pageLoadTimeToFrame1:p.HEAPU32[a>>2],fps:p.HEAPF64[i>>3],movingAverageFps:p.HEAPF64[s>>3],assetLoadTime:p.HEAPU32[l>>2],webAssemblyStartupTime:p.HEAPU32[d>>2]-(p.webAssemblyTimeStart||0),codeDownloadTime:p.HEAPU32[c>>2],gameStartupTime:p.HEAPU32[u>>2],numJankedFrames:p.HEAPF64[4+u>>3]}}};function S(e,t,n){-1==e.indexOf("fullscreen error")&&(p.startupErrorHandler?p.startupErrorHandler(e,t,n):p.errorHandler&&p.errorHandler(e,t,n)||(console.log("Invoking error handler due to\n"+e),"function"==typeof dump&&dump("Invoking error handler due to\n"+e),S.didShowErrorMessage||(-1!=(e="An error occurred running the Unity content on this page. See your browser JavaScript console for more info. The error was:\n"+e).indexOf("DISABLE_EXCEPTION_CATCHING")?e="An exception has occurred, but exception handling has been disabled in this build. If you are the developer of this content, enable exceptions in your project WebGL player settings to be able to catch the exception or see the stack trace.":-1!=e.indexOf("Cannot enlarge memory arrays")?e="Out of memory. If you are the developer of this content, try allocating more memory to your WebGL build in the WebGL player settings.":-1==e.indexOf("Invalid array buffer length")&&-1==e.indexOf("Invalid typed array length")&&-1==e.indexOf("out of memory")&&-1==e.indexOf("could not allocate memory")||(e="The browser could not allocate enough memory for the WebGL content. If you are the developer of this content, try allocating less memory to your WebGL build in the WebGL player settings."),alert(e),S.didShowErrorMessage=!0)))}function x(e,t){e=p.downloadProgress[e]||U(e);"object"!=typeof t||"progress"!=t.type&&"load"!=t.type||(e.started||(e.started=!0,e.lengthComputable=t.lengthComputable),e.total=t.total,e.loaded=t.loaded,"load"==t.type&&(e.finished=!0)),e.loadingDeferred||(t=Object.values(p.downloadProgress).filter(e=>!e.loadingDeferred),r(.9*function(e){var t=e.length;if(0===t||e.some(e=>!e.started))return 0;var{loaded:e,total:n,computable:r,unfinishedNonComputable:o}=e.reduce((e,t)=>(t.lengthComputable?(e.loaded+=t.loaded,e.total+=t.total,e.computable++):t.finished||e.unfinishedNonComputable++,e),{loaded:0,total:0,computable:0,unfinishedNonComputable:0}),e=(n-e)/n,n=n?r*e:0;return(t-o-n)/t}(t)))}function C(){var e=this;this.isConnected=this.connect().then(function(){return e.cleanUpCache()}),this.isConnected.catch(function(e){e="Error when initializing cache: "+e,console.log("[UnityCache] "+e)})}function E(e){console.log("[UnityCache] "+e)}function P(e){return P.link=P.link||document.createElement("a"),P.link.href=e,P.link.href}p.SystemInfo=function(){var e,t,n,r,o=navigator.userAgent+" ",a=[["Firefox","Firefox"],["OPR","Opera"],["Edg","Edge"],["SamsungBrowser","Samsung Browser"],["Trident","Internet Explorer"],["MSIE","Internet Explorer"],["Chrome","Chrome"],["CriOS","Chrome on iOS Safari"],["FxiOS","Firefox on iOS Safari"],["Safari","Safari"]];function i(e,t,n){return(e=RegExp(e,"i").exec(t))&&e[n]}for(var s=0;s<a.length;++s)if(t=i(a[s][0]+"[/ ](.*?)[ \\)]",o,1)){e=a[s][1];break}"Safari"==e&&(t=i("Version/(.*?) ",o,1)),"Internet Explorer"==e&&(t=i("rv:(.*?)\\)? ",o,1)||t);for(var l=function(){var e,t=navigator.userAgentData;for(e of t&&t.brands||[])if("Chromium"===e.brand)return{flavor:1,version:e.version};var n=(t=navigator.userAgent).split("Firefox/")[1],r=t.split("Version/")[1],o=t.split(/iPhone OS |CPU OS /)[1];return n?{flavor:3,version:n.split(" ")[0]}:r&&/Safari\//.test(t)?{flavor:2,version:r.split(" ")[0]}:o?{flavor:2,version:o.split(/[ )]/)[0].replace(/_/g,".")}:{flavor:0,version:""}}(),d=l.flavor,l=l.version,c=[["Windows (.*?)[;)]","Windows"],["Android ([0-9_.]+)","Android"],["iPhone OS ([0-9_.]+)","iPhoneOS"],["iPad.*? OS ([0-9_.]+)","iPadOS"],["FreeBSD( )","FreeBSD"],["OpenBSD( )","OpenBSD"],["Linux|X11()","Linux"],["Mac OS X ([0-9_\\.]+)","MacOS"],["bot|google|baidu|bing|msn|teoma|slurp|yandex","Search Bot"]],u=0;u<c.length;++u)if(h=i(c[u][0],o,1)){n=c[u][1],h=h.replace(/_/g,".");break}var f,h={"NT 5.0":"2000","NT 5.1":"XP","NT 5.2":"Server 2003","NT 6.0":"Vista","NT 6.1":"7","NT 6.2":"8","NT 6.3":"8.1","NT 10.0":"10"}[h]||h;function m(e){return"function"==typeof window.matchMedia&&window.matchMedia(e).matches}(p=document.createElement("canvas"))&&(f=(b=p.getContext("webgl2"))?2:0,b||(b=p&&p.getContext("webgl"))&&(f=1),b&&(r=b.getExtension("WEBGL_debug_renderer_info")&&b.getParameter(37446)||b.getParameter(7937)));var p=0<navigator.maxTouchPoints||m("(any-pointer: coarse)"),b=m("(any-pointer: fine)")&&m("(any-hover: hover)");function g(){try{return window.WebAssembly?WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,5,3,1,0,1,10,13,1,11,0,65,0,65,0,65,1,252,11,0,11]))?WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,11,1,9,1,1,125,32,0,252,0,26,11]))?WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,10,1,8,1,1,126,32,0,194,26,11]))?WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,9,1,7,0,65,0,253,15,26,11]))?!!WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,1,4,1,96,0,0,3,2,1,0,10,10,1,8,0,6,64,1,25,1,11,11]))||"wasm-exceptions":"wasm-simd128":"sign-extend":"non-trapping fp-to-int":"bulk-memory":"WebAssembly"}catch(e){return"Exception: "+e}}var w="undefined"!=typeof SharedArrayBuffer,v="object"==typeof WebAssembly&&"function"==typeof WebAssembly.compile,y=v&&!0===g(),k=(()=>{try{return WebAssembly.validate(new Uint8Array([0,97,115,109,1,0,0,0,5,8,1,5,128,128,4,128,128,16,7,7,1,3,109,101,109,2,0]))}catch(e){}return!1})();return{width:screen.width,height:screen.height,userAgent:o.trim(),browser:e||"Unknown browser",browserVersion:t||"Unknown version",browserEngineFlavor:d,browserEngineVersion:l,mobile:/Mobile|Android|iP(ad|hone)/.test(navigator.appVersion),hasMouse:b,hasTouchscreen:p,os:n||"Unknown OS",osVersion:h||"Unknown OS Version",gpu:r||"Unknown GPU",language:navigator.userLanguage||navigator.language,hasWebGL:f,hasWebGPU:0,hasCursorLock:!!document.body.requestPointerLock,hasFullscreen:!!document.body.requestFullscreen||!!document.body.webkitRequestFullscreen,hasThreads:w,hasWasm:v,hasWasm2023:y,missingWasm2023Feature:y?null:g(),hasWasmThreads:!1,hasMemory64:k,hasJSPI:v&&"function"==typeof WebAssembly.promising&&!WebAssembly.JSPI_emulated}}(),p.abortHandler=function(e){return S(e,"",0),!0},Error.stackTraceLimit=Math.max(Error.stackTraceLimit||0,50),p.readBodyWithProgress=function(a,i,s){var e=a.body?a.body.getReader():void 0,l=null!==a.headers.get("Content-Length"),d=function(e,t){if(!t)return 0;var t=e.headers.get("Content-Encoding"),n=parseInt(e.headers.get("Content-Length")),r=536870912;switch(t){case"br":return Math.min(Math.round(2*n),r);case"gzip":return Math.min(Math.round(1.6*n),r);default:return n}}(a,l),c=new Uint8Array(d),u=[],f=0,h=0;return l||console.warn("[UnityCache] Response is served without Content-Length header. Please reconfigure server to include valid Content-Length for better download performance."),function o(){return void 0===e?a.arrayBuffer().then(function(e){var t=new Uint8Array(e);return i({type:"progress",response:a,total:e.byteLength,loaded:0,lengthComputable:l,chunk:s?t:null}),t}):e.read().then(function(e){if(e.done){if(f===d)return c;if(f<d)return c.slice(0,f);for(var t=new Uint8Array(f),n=(t.set(c,0),h),r=0;r<u.length;++r)t.set(u[r],n),n+=u[r].length;return t}return f+e.value.length<=c.length?(c.set(e.value,f),h=f+e.value.length):u.push(e.value),f+=e.value.length,i({type:"progress",response:a,total:Math.max(d,f),loaded:f,lengthComputable:l,chunk:s?e.value:null}),o()})}().then(function(e){return i({type:"load",response:a,total:e.length,loaded:e.length,lengthComputable:l,chunk:null}),a.parsedBody=e,a})},p.fetchWithProgress=function(e,t){var n=function(){};return t&&t.onProgress&&(n=t.onProgress),fetch(e,t).then(function(e){return p.readBodyWithProgress(e,n,t&&t.enableStreamingDownload)})},p.UnityCache=(f={name:"UnityCache",version:4},h={name:"RequestMetaDataStore",version:1},m="RequestStore",b="WebAssembly",g=window.indexedDB||window.mozIndexedDB||window.webkitIndexedDB||window.msIndexedDB,w=null,C.getInstance=function(){return w=w||new C},C.destroyInstance=function(){return w?w.close().then(function(){w=null}):Promise.resolve()},C.prototype.clearCache=function(){var r=this;return this.isConnected.then(function(){return r.execute(h.name,"clear",[])}).then(function(){return r.cache.keys()}).then(function e(t){var n;return 0===t.length?Promise.resolve():(n=t.pop(),r.cache.delete(n).then(function(){return e(t)}))})},C.UnityCacheDatabase=f,C.RequestMetaDataStore=h,C.MaximumCacheSize=1073741824,C.prototype.loadRequest=function(e){var t=this;return t.isConnected.then(function(){return Promise.all([t.cache.match(e),t.loadRequestMetaData(e)])}).then(function(e){if(void 0!==e[0]&&void 0!==e[1])return{response:e[0],metaData:e[1]}})},C.prototype.loadRequestMetaData=function(e){e="string"==typeof e?e:e.url;return this.execute(h.name,"get",[e])},C.prototype.updateRequestMetaData=function(e){return this.execute(h.name,"put",[e])},C.prototype.storeRequest=function(e,t){var n=this;return n.isConnected.then(function(){return n.cache.put(e,t)})},C.prototype.close=function(){return this.isConnected.then(function(){this.database&&(this.database.close(),this.database=null),this.cache&&(this.cache=null)}.bind(this))},C.prototype.connect=function(){var o=this;return void 0===g?Promise.reject(new Error("Could not connect to cache: IndexedDB is not supported.")):void 0===window.caches?Promise.reject(new Error("Could not connect to cache: Cache API is not supported.")):new Promise(function(t,n){try{function r(){o.openDBTimeout&&(clearTimeout(o.openDBTimeout),o.openDBTimeout=null)}o.openDBTimeout=setTimeout(function(){void 0===o.database&&n(new Error("Could not connect to cache: Database timeout."))},2e4);var e=g.open(f.name,f.version);e.onupgradeneeded=o.upgradeDatabase.bind(o),e.onsuccess=function(e){r(),o.database=e.target.result,t()},e.onerror=function(e){r(),o.database=null,n(new Error("Could not connect to database."))}}catch(e){r(),o.database=null,o.cache=null,n(new Error("Could not connect to cache: Could not connect to database."))}}).then(function(){var e=f.name+"_"+p.companyName+"_"+p.productName;return caches.open(e)}).then(function(e){o.cache=e})},C.prototype.upgradeDatabase=function(e){var t,e=e.target.result;e.objectStoreNames.contains(h.name)||(t=e.createObjectStore(h.name,{keyPath:"url"}),["accessedAt","updatedAt"].forEach(function(e){t.createIndex(e,e)})),e.objectStoreNames.contains(m)&&e.deleteObjectStore(m),e.objectStoreNames.contains(b)&&e.deleteObjectStore(b)},C.prototype.execute=function(a,i,s){return this.isConnected.then(function(){return new Promise(function(t,n){try{var e,r,o;null===this.database?n(new Error("indexedDB access denied")):(e=-1!=["put","delete","clear"].indexOf(i)?"readwrite":"readonly",r=this.database.transaction([a],e).objectStore(a),"openKeyCursor"==i&&(r=r.index(s[0]),s=s.slice(1)),(o=r[i].apply(r,s)).onsuccess=function(e){t(e.target.result)},o.onerror=function(e){n(e)})}catch(e){n(e)}}.bind(this))}.bind(this))},C.prototype.getMetaDataEntries=function(){var r=this,o=0,a=[];return new Promise(function(t,n){var e=r.database.transaction([h.name],"readonly").objectStore(h.name).openCursor();e.onsuccess=function(e){e=e.target.result;e?(o+=e.value.size,a.push(e.value),e.continue()):t({metaDataEntries:a,cacheSize:o})},e.onerror=function(e){n(e)}})},C.prototype.cleanUpCache=function(){var i=this;return this.getMetaDataEntries().then(function(e){for(var t=e.metaDataEntries,n=e.cacheSize,r=[],o=[],a=0;a<t.length;++a)t[a].version==p.productVersion?o.push(t[a]):(r.push(t[a]),n-=t[a].size);o.sort(function(e,t){return e.accessedAt-t.accessedAt});for(a=0;a<o.length&&!(n<C.MaximumCacheSize);++a)r.push(o[a]),n-=o[a].size;return function e(){var t;return 0===r.length?Promise.resolve():(t=r.pop(),i.cache.delete(t.url).then(function(e){if(e)return r=t.url,new Promise(function(e,t){var n=i.database.transaction([h.name],"readwrite");n.objectStore(h.name).delete(r),n.oncomplete=e,n.onerror=t});var r}).then(e))}()})},C),p.cachedFetch=(v=p.UnityCache,y=p.fetchWithProgress,k=p.readBodyWithProgress,function(o,a){var e,t,i=v.getInstance(),s=P("string"==typeof o?o:o.url),l={enabled:(e=s,(!(t=a)||!t.method||"GET"===t.method)&&((!t||-1!=["must-revalidate","immutable"].indexOf(t.control))&&!!e.match("^https?://")))};function d(n,r){return fetch(n,r).then(function(e){var t;return!l.enabled||l.revalidated?e:304===e.status?(l.revalidated=!0,i.updateRequestMetaData(l.metaData).then(function(){E("'"+l.metaData.url+"' successfully revalidated and served from the browser cache")}).catch(function(e){E("'"+l.metaData.url+"' successfully revalidated but not stored in the browser cache due to the error: "+e)}),k(l.response,r.onProgress,r.enableStreamingDownload)):200==e.status?(l.response=e,l.metaData.updatedAt=l.metaData.accessedAt,l.revalidated=!0,t=e.clone(),k(e,r.onProgress,r.enableStreamingDownload).then(function(e){return l.metaData.size=e.parsedBody.length,Promise.all([i.storeRequest(n,t),i.updateRequestMetaData(l.metaData)]).then(function(){E("'"+s+"' successfully downloaded and stored in the browser cache")}).catch(function(e){E("'"+s+"' successfully downloaded but not stored in the browser cache due to the error: "+e)}),e})):(E("'"+s+"' request failed with status: "+e.status+" "+e.statusText),k(e,r.onProgress,r.enableStreamingDownload))})}return a&&(l.control=a.control,l.companyName=a.companyName,l.productName=a.productName,l.productVersion=a.productVersion),l.revalidated=!1,l.metaData={url:s,accessedAt:Date.now(),version:l.productVersion},l.response=null,l.enabled?i.loadRequest(s).then(function(e){var n,r,t;return e?(n=e.response,r=e.metaData,l.response=n,l.metaData.size=r.size,l.metaData.updatedAt=r.updatedAt,"immutable"==l.control?(l.revalidated=!0,i.updateRequestMetaData(r).then(function(){E("'"+l.metaData.url+"' served from the browser cache without revalidation")}),k(n,a.onProgress,a.enableStreamingDownload)):(e=s,(t=window.location.href.match(/^[a-z]+:\/\/[^\/]+/))&&!e.lastIndexOf(t[0],0)||!n.headers.get("Last-Modified")&&!n.headers.get("ETag")?(e=(a=a||{}).headers||{},a.headers=e,n.headers.get("Last-Modified")?(e["If-Modified-Since"]=n.headers.get("Last-Modified"),e["Cache-Control"]="no-cache"):n.headers.get("ETag")&&(e["If-None-Match"]=n.headers.get("ETag"),e["Cache-Control"]="no-cache"),d(o,a)):fetch(s,{method:"HEAD"}).then(function(t){return l.revalidated=["Last-Modified","ETag"].every(function(e){return!n.headers.get(e)||n.headers.get(e)==t.headers.get(e)}),l.revalidated?(i.updateRequestMetaData(r).then(function(){E("'"+l.metaData.url+"' successfully revalidated and served from the browser cache")}),k(l.response,a.onProgress,a.enableStreamingDownload)):d(o,a)}))):d(o,a)}).catch(function(e){return E("Failed to load '"+l.metaData.url+"' from browser cache due to the error: "+e),y(o,a)}):y(o,a)});var A={gzip:{require:function(e){var t,n={"inflate.js":function(e,t,n){"use strict";var u=e("./zlib/inflate"),f=e("./utils/common"),h=e("./utils/strings"),m=e("./zlib/constants"),r=e("./zlib/messages"),o=e("./zlib/zstream"),a=e("./zlib/gzheader"),p=Object.prototype.toString;function i(e){if(!(this instanceof i))return new i(e);this.options=f.assign({chunkSize:16384,windowBits:0,to:""},e||{});var t=this.options;if(t.raw&&0<=t.windowBits&&t.windowBits<16&&(t.windowBits=-t.windowBits,0===t.windowBits&&(t.windowBits=-15)),!(0<=t.windowBits&&t.windowBits<16)||e&&e.windowBits||(t.windowBits+=32),15<t.windowBits&&t.windowBits<48&&0==(15&t.windowBits)&&(t.windowBits|=15),this.err=0,this.msg="",this.ended=!1,this.chunks=[],this.strm=new o,this.strm.avail_out=0,(e=u.inflateInit2(this.strm,t.windowBits))!==m.Z_OK)throw new Error(r[e]);this.header=new a,u.inflateGetHeader(this.strm,this.header)}function s(e,t){if((t=new i(t)).push(e,!0),t.err)throw t.msg||r[t.err];return t.result}i.prototype.push=function(e,t){var n,r,o,a,i,s=this.strm,l=this.options.chunkSize,d=this.options.dictionary,c=!1;if(this.ended)return!1;r=t===~~t?t:!0===t?m.Z_FINISH:m.Z_NO_FLUSH,"string"==typeof e?s.input=h.binstring2buf(e):"[object ArrayBuffer]"===p.call(e)?s.input=new Uint8Array(e):s.input=e,s.next_in=0,s.avail_in=s.input.length;do{if(0===s.avail_out&&(s.output=new f.Buf8(l),s.next_out=0,s.avail_out=l),(n=u.inflate(s,m.Z_NO_FLUSH))===m.Z_NEED_DICT&&d&&(i="string"==typeof d?h.string2buf(d):"[object ArrayBuffer]"===p.call(d)?new Uint8Array(d):d,n=u.inflateSetDictionary(this.strm,i)),n===m.Z_BUF_ERROR&&!0===c&&(n=m.Z_OK,c=!1),n!==m.Z_STREAM_END&&n!==m.Z_OK)return this.onEnd(n),!(this.ended=!0)}while(!s.next_out||0!==s.avail_out&&n!==m.Z_STREAM_END&&(0!==s.avail_in||r!==m.Z_FINISH&&r!==m.Z_SYNC_FLUSH)||("string"===this.options.to?(i=h.utf8border(s.output,s.next_out),o=s.next_out-i,a=h.buf2string(s.output,i),s.next_out=o,s.avail_out=l-o,o&&f.arraySet(s.output,s.output,i,o,0),this.onData(a)):this.onData(f.shrinkBuf(s.output,s.next_out))),0===s.avail_in&&0===s.avail_out&&(c=!0),(0<s.avail_in||0===s.avail_out)&&n!==m.Z_STREAM_END);return(r=n===m.Z_STREAM_END?m.Z_FINISH:r)===m.Z_FINISH?(n=u.inflateEnd(this.strm),this.onEnd(n),this.ended=!0,n===m.Z_OK):r!==m.Z_SYNC_FLUSH||(this.onEnd(m.Z_OK),!(s.avail_out=0))},i.prototype.onData=function(e){this.chunks.push(e)},i.prototype.onEnd=function(e){e===m.Z_OK&&("string"===this.options.to?this.result=this.chunks.join(""):this.result=f.flattenChunks(this.chunks)),this.chunks=[],this.err=e,this.msg=this.strm.msg},n.Inflate=i,n.inflate=s,n.inflateRaw=function(e,t){return(t=t||{}).raw=!0,s(e,t)},n.ungzip=s},"utils/common.js":function(e,t,n){"use strict";var r="undefined"!=typeof Uint8Array&&"undefined"!=typeof Uint16Array&&"undefined"!=typeof Int32Array,o=(n.assign=function(e){for(var t=Array.prototype.slice.call(arguments,1);t.length;){var n=t.shift();if(n){if("object"!=typeof n)throw new TypeError(n+"must be non-object");for(var r in n)n.hasOwnProperty(r)&&(e[r]=n[r])}}return e},n.shrinkBuf=function(e,t){if(e.length!==t){if(e.subarray)return e.subarray(0,t);e.length=t}return e},{arraySet:function(e,t,n,r,o){if(t.subarray&&e.subarray)e.set(t.subarray(n,n+r),o);else for(var a=0;a<r;a++)e[o+a]=t[n+a]},flattenChunks:function(e){for(var t,n,r,o=0,a=0,i=e.length;a<i;a++)o+=e[a].length;for(r=new Uint8Array(o),a=t=0,i=e.length;a<i;a++)n=e[a],r.set(n,t),t+=n.length;return r}}),a={arraySet:function(e,t,n,r,o){for(var a=0;a<r;a++)e[o+a]=t[n+a]},flattenChunks:function(e){return[].concat.apply([],e)}};n.setTyped=function(e){e?(n.Buf8=Uint8Array,n.Buf16=Uint16Array,n.Buf32=Int32Array,n.assign(n,o)):(n.Buf8=Array,n.Buf16=Array,n.Buf32=Array,n.assign(n,a))},n.setTyped(r)},"utils/strings.js":function(e,t,n){"use strict";var l=e("./common"),o=!0,a=!0;try{String.fromCharCode.apply(null,[0])}catch(e){o=!1}try{String.fromCharCode.apply(null,new Uint8Array(1))}catch(e){a=!1}for(var d=new l.Buf8(256),r=0;r<256;r++)d[r]=252<=r?6:248<=r?5:240<=r?4:224<=r?3:192<=r?2:1;function c(e,t){if(t<65537&&(e.subarray&&a||!e.subarray&&o))return String.fromCharCode.apply(null,l.shrinkBuf(e,t));for(var n="",r=0;r<t;r++)n+=String.fromCharCode(e[r]);return n}d[254]=d[254]=1,n.string2buf=function(e){for(var t,n,r,o,a=e.length,i=0,s=0;s<a;s++)55296==(64512&(n=e.charCodeAt(s)))&&s+1<a&&56320==(64512&(r=e.charCodeAt(s+1)))&&(n=65536+(n-55296<<10)+(r-56320),s++),i+=n<128?1:n<2048?2:n<65536?3:4;for(t=new l.Buf8(i),s=o=0;o<i;s++)55296==(64512&(n=e.charCodeAt(s)))&&s+1<a&&56320==(64512&(r=e.charCodeAt(s+1)))&&(n=65536+(n-55296<<10)+(r-56320),s++),n<128?t[o++]=n:(n<2048?t[o++]=192|n>>>6:(n<65536?t[o++]=224|n>>>12:(t[o++]=240|n>>>18,t[o++]=128|n>>>12&63),t[o++]=128|n>>>6&63),t[o++]=128|63&n);return t},n.buf2binstring=function(e){return c(e,e.length)},n.binstring2buf=function(e){for(var t=new l.Buf8(e.length),n=0,r=t.length;n<r;n++)t[n]=e.charCodeAt(n);return t},n.buf2string=function(e,t){for(var n,r,o=t||e.length,a=new Array(2*o),i=0,s=0;s<o;)if((n=e[s++])<128)a[i++]=n;else if(4<(r=d[n]))a[i++]=65533,s+=r-1;else{for(n&=2===r?31:3===r?15:7;1<r&&s<o;)n=n<<6|63&e[s++],r--;1<r?a[i++]=65533:n<65536?a[i++]=n:(n-=65536,a[i++]=55296|n>>10&1023,a[i++]=56320|1023&n)}return c(a,i)},n.utf8border=function(e,t){for(var n=(t=(t=t||e.length)>e.length?e.length:t)-1;0<=n&&128==(192&e[n]);)n--;return!(n<0)&&0!==n&&n+d[e[n]]>t?n:t}},"zlib/inflate.js":function(e,t,n){"use strict";var D=e("../utils/common"),I=e("./adler32"),B=e("./crc32"),R=e("./inffast"),L=e("./inftrees"),z=0,F=-2,O=1,r=852,o=592;function N(e){return(e>>>24&255)+(e>>>8&65280)+((65280&e)<<8)+((255&e)<<24)}function a(){this.mode=0,this.last=!1,this.wrap=0,this.havedict=!1,this.flags=0,this.dmax=0,this.check=0,this.total=0,this.head=null,this.wbits=0,this.wsize=0,this.whave=0,this.wnext=0,this.window=null,this.hold=0,this.bits=0,this.length=0,this.offset=0,this.extra=0,this.lencode=null,this.distcode=null,this.lenbits=0,this.distbits=0,this.ncode=0,this.nlen=0,this.ndist=0,this.have=0,this.next=null,this.lens=new D.Buf16(320),this.work=new D.Buf16(288),this.lendyn=null,this.distdyn=null,this.sane=0,this.back=0,this.was=0}function i(e){var t;return e&&e.state?(t=e.state,e.total_in=e.total_out=t.total=0,e.msg="",t.wrap&&(e.adler=1&t.wrap),t.mode=O,t.last=0,t.havedict=0,t.dmax=32768,t.head=null,t.hold=0,t.bits=0,t.lencode=t.lendyn=new D.Buf32(r),t.distcode=t.distdyn=new D.Buf32(o),t.sane=1,t.back=-1,z):F}function s(e){var t;return e&&e.state?((t=e.state).wsize=0,t.whave=0,t.wnext=0,i(e)):F}function l(e,t){var n,r;return!e||!e.state||(r=e.state,t<0?(n=0,t=-t):(n=1+(t>>4),t<48&&(t&=15)),t&&(t<8||15<t))?F:(null!==r.window&&r.wbits!==t&&(r.window=null),r.wrap=n,r.wbits=t,s(e))}function d(e,t){var n;return e?(n=new a,(e.state=n).window=null,(n=l(e,t))!==z&&(e.state=null),n):F}var M,H,W=!0;function Z(e,t,n,r){var o;return null===(e=e.state).window&&(e.wsize=1<<e.wbits,e.wnext=0,e.whave=0,e.window=new D.Buf8(e.wsize)),r>=e.wsize?(D.arraySet(e.window,t,n-e.wsize,e.wsize,0),e.wnext=0,e.whave=e.wsize):(r<(o=e.wsize-e.wnext)&&(o=r),D.arraySet(e.window,t,n-r,o,e.wnext),(r-=o)?(D.arraySet(e.window,t,n-r,r,0),e.wnext=r,e.whave=e.wsize):(e.wnext+=o,e.wnext===e.wsize&&(e.wnext=0),e.whave<e.wsize&&(e.whave+=o))),0}n.inflateReset=s,n.inflateReset2=l,n.inflateResetKeep=i,n.inflateInit=function(e){return d(e,15)},n.inflateInit2=d,n.inflate=function(e,t){var n,r,o,a,i,s,l,d,c,u,f,h,m,p,b,g,w,v,y,k,_,S,x,C,E=0,P=new D.Buf8(4),A=[16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15];if(!e||!e.state||!e.output||!e.input&&0!==e.avail_in)return F;12===(n=e.state).mode&&(n.mode=13),i=e.next_out,o=e.output,l=e.avail_out,a=e.next_in,r=e.input,s=e.avail_in,d=n.hold,c=n.bits,u=s,f=l,S=z;e:for(;;)switch(n.mode){case O:if(0===n.wrap)n.mode=13;else{for(;c<16;){if(0===s)break e;s--,d+=r[a++]<<c,c+=8}if(2&n.wrap&&35615===d)P[n.check=0]=255&d,P[1]=d>>>8&255,n.check=B(n.check,P,2,0),c=d=0,n.mode=2;else if(n.flags=0,n.head&&(n.head.done=!1),!(1&n.wrap)||(((255&d)<<8)+(d>>8))%31)e.msg="incorrect header check",n.mode=30;else if(8!=(15&d))e.msg="unknown compression method",n.mode=30;else{if(c-=4,_=8+(15&(d>>>=4)),0===n.wbits)n.wbits=_;else if(_>n.wbits){e.msg="invalid window size",n.mode=30;break}n.dmax=1<<_,e.adler=n.check=1,n.mode=512&d?10:12,c=d=0}}break;case 2:for(;c<16;){if(0===s)break e;s--,d+=r[a++]<<c,c+=8}if(n.flags=d,8!=(255&n.flags)){e.msg="unknown compression method",n.mode=30;break}if(57344&n.flags){e.msg="unknown header flags set",n.mode=30;break}n.head&&(n.head.text=d>>8&1),512&n.flags&&(P[0]=255&d,P[1]=d>>>8&255,n.check=B(n.check,P,2,0)),c=d=0,n.mode=3;case 3:for(;c<32;){if(0===s)break e;s--,d+=r[a++]<<c,c+=8}n.head&&(n.head.time=d),512&n.flags&&(P[0]=255&d,P[1]=d>>>8&255,P[2]=d>>>16&255,P[3]=d>>>24&255,n.check=B(n.check,P,4,0)),c=d=0,n.mode=4;case 4:for(;c<16;){if(0===s)break e;s--,d+=r[a++]<<c,c+=8}n.head&&(n.head.xflags=255&d,n.head.os=d>>8),512&n.flags&&(P[0]=255&d,P[1]=d>>>8&255,n.check=B(n.check,P,2,0)),c=d=0,n.mode=5;case 5:if(1024&n.flags){for(;c<16;){if(0===s)break e;s--,d+=r[a++]<<c,c+=8}n.length=d,n.head&&(n.head.extra_len=d),512&n.flags&&(P[0]=255&d,P[1]=d>>>8&255,n.check=B(n.check,P,2,0)),c=d=0}else n.head&&(n.head.extra=null);n.mode=6;case 6:if(1024&n.flags&&((h=s<(h=n.length)?s:h)&&(n.head&&(_=n.head.extra_len-n.length,n.head.extra||(n.head.extra=new Array(n.head.extra_len)),D.arraySet(n.head.extra,r,a,h,_)),512&n.flags&&(n.check=B(n.check,r,h,a)),s-=h,a+=h,n.length-=h),n.length))break e;n.length=0,n.mode=7;case 7:if(2048&n.flags){if(0===s)break e;for(h=0;_=r[a+h++],n.head&&_&&n.length<65536&&(n.head.name+=String.fromCharCode(_)),_&&h<s;);if(512&n.flags&&(n.check=B(n.check,r,h,a)),s-=h,a+=h,_)break e}else n.head&&(n.head.name=null);n.length=0,n.mode=8;case 8:if(4096&n.flags){if(0===s)break e;for(h=0;_=r[a+h++],n.head&&_&&n.length<65536&&(n.head.comment+=String.fromCharCode(_)),_&&h<s;);if(512&n.flags&&(n.check=B(n.check,r,h,a)),s-=h,a+=h,_)break e}else n.head&&(n.head.comment=null);n.mode=9;case 9:if(512&n.flags){for(;c<16;){if(0===s)break e;s--,d+=r[a++]<<c,c+=8}if(d!==(65535&n.check)){e.msg="header crc mismatch",n.mode=30;break}c=d=0}n.head&&(n.head.hcrc=n.flags>>9&1,n.head.done=!0),e.adler=n.check=0,n.mode=12;break;case 10:for(;c<32;){if(0===s)break e;s--,d+=r[a++]<<c,c+=8}e.adler=n.check=N(d),c=d=0,n.mode=11;case 11:if(0===n.havedict)return e.next_out=i,e.avail_out=l,e.next_in=a,e.avail_in=s,n.hold=d,n.bits=c,2;e.adler=n.check=1,n.mode=12;case 12:if(5===t||6===t)break e;case 13:if(n.last)d>>>=7&c,c-=7&c,n.mode=27;else{for(;c<3;){if(0===s)break e;s--,d+=r[a++]<<c,c+=8}switch(n.last=1&d,--c,3&(d>>>=1)){case 0:n.mode=14;break;case 1:var U,U=T=void 0,T=n;if(W){for(M=new D.Buf32(512),H=new D.Buf32(32),U=0;U<144;)T.lens[U++]=8;for(;U<256;)T.lens[U++]=9;for(;U<280;)T.lens[U++]=7;for(;U<288;)T.lens[U++]=8;for(L(1,T.lens,0,288,M,0,T.work,{bits:9}),U=0;U<32;)T.lens[U++]=5;L(2,T.lens,0,32,H,0,T.work,{bits:5}),W=!1}if(T.lencode=M,T.lenbits=9,T.distcode=H,T.distbits=5,n.mode=20,6!==t)break;d>>>=2,c-=2;break e;case 2:n.mode=17;break;case 3:e.msg="invalid block type",n.mode=30}d>>>=2,c-=2}break;case 14:for(d>>>=7&c,c-=7&c;c<32;){if(0===s)break e;s--,d+=r[a++]<<c,c+=8}if((65535&d)!=(d>>>16^65535)){e.msg="invalid stored block lengths",n.mode=30;break}if(n.length=65535&d,c=d=0,n.mode=15,6===t)break e;case 15:n.mode=16;case 16:if(h=n.length){if(0===(h=l<(h=s<h?s:h)?l:h))break e;D.arraySet(o,r,a,h,i),s-=h,a+=h,l-=h,i+=h,n.length-=h}else n.mode=12;break;case 17:for(;c<14;){if(0===s)break e;s--,d+=r[a++]<<c,c+=8}if(n.nlen=257+(31&d),d>>>=5,c-=5,n.ndist=1+(31&d),d>>>=5,c-=5,n.ncode=4+(15&d),d>>>=4,c-=4,286<n.nlen||30<n.ndist){e.msg="too many length or distance symbols",n.mode=30;break}n.have=0,n.mode=18;case 18:for(;n.have<n.ncode;){for(;c<3;){if(0===s)break e;s--,d+=r[a++]<<c,c+=8}n.lens[A[n.have++]]=7&d,d>>>=3,c-=3}for(;n.have<19;)n.lens[A[n.have++]]=0;if(n.lencode=n.lendyn,n.lenbits=7,x={bits:n.lenbits},S=L(0,n.lens,0,19,n.lencode,0,n.work,x),n.lenbits=x.bits,S){e.msg="invalid code lengths set",n.mode=30;break}n.have=0,n.mode=19;case 19:for(;n.have<n.nlen+n.ndist;){for(;g=(E=n.lencode[d&(1<<n.lenbits)-1])>>>16&255,w=65535&E,!((b=E>>>24)<=c);){if(0===s)break e;s--,d+=r[a++]<<c,c+=8}if(w<16)d>>>=b,c-=b,n.lens[n.have++]=w;else{if(16===w){for(C=b+2;c<C;){if(0===s)break e;s--,d+=r[a++]<<c,c+=8}if(d>>>=b,c-=b,0===n.have){e.msg="invalid bit length repeat",n.mode=30;break}_=n.lens[n.have-1],h=3+(3&d),d>>>=2,c-=2}else if(17===w){for(C=b+3;c<C;){if(0===s)break e;s--,d+=r[a++]<<c,c+=8}_=0,h=3+(7&(d>>>=b)),d>>>=3,c=c-b-3}else{for(C=b+7;c<C;){if(0===s)break e;s--,d+=r[a++]<<c,c+=8}_=0,h=11+(127&(d>>>=b)),d>>>=7,c=c-b-7}if(n.have+h>n.nlen+n.ndist){e.msg="invalid bit length repeat",n.mode=30;break}for(;h--;)n.lens[n.have++]=_}}if(30===n.mode)break;if(0===n.lens[256]){e.msg="invalid code -- missing end-of-block",n.mode=30;break}if(n.lenbits=9,x={bits:n.lenbits},S=L(1,n.lens,0,n.nlen,n.lencode,0,n.work,x),n.lenbits=x.bits,S){e.msg="invalid literal/lengths set",n.mode=30;break}if(n.distbits=6,n.distcode=n.distdyn,x={bits:n.distbits},S=L(2,n.lens,n.nlen,n.ndist,n.distcode,0,n.work,x),n.distbits=x.bits,S){e.msg="invalid distances set",n.mode=30;break}if(n.mode=20,6===t)break e;case 20:n.mode=21;case 21:if(6<=s&&258<=l){e.next_out=i,e.avail_out=l,e.next_in=a,e.avail_in=s,n.hold=d,n.bits=c,R(e,f),i=e.next_out,o=e.output,l=e.avail_out,a=e.next_in,r=e.input,s=e.avail_in,d=n.hold,c=n.bits,12===n.mode&&(n.back=-1);break}for(n.back=0;g=(E=n.lencode[d&(1<<n.lenbits)-1])>>>16&255,w=65535&E,!((b=E>>>24)<=c);){if(0===s)break e;s--,d+=r[a++]<<c,c+=8}if(g&&0==(240&g)){for(v=b,y=g,k=w;g=(E=n.lencode[k+((d&(1<<v+y)-1)>>v)])>>>16&255,w=65535&E,!(v+(b=E>>>24)<=c);){if(0===s)break e;s--,d+=r[a++]<<c,c+=8}d>>>=v,c-=v,n.back+=v}if(d>>>=b,c-=b,n.back+=b,n.length=w,0===g){n.mode=26;break}if(32&g){n.back=-1,n.mode=12;break}if(64&g){e.msg="invalid literal/length code",n.mode=30;break}n.extra=15&g,n.mode=22;case 22:if(n.extra){for(C=n.extra;c<C;){if(0===s)break e;s--,d+=r[a++]<<c,c+=8}n.length+=d&(1<<n.extra)-1,d>>>=n.extra,c-=n.extra,n.back+=n.extra}n.was=n.length,n.mode=23;case 23:for(;g=(E=n.distcode[d&(1<<n.distbits)-1])>>>16&255,w=65535&E,!((b=E>>>24)<=c);){if(0===s)break e;s--,d+=r[a++]<<c,c+=8}if(0==(240&g)){for(v=b,y=g,k=w;g=(E=n.distcode[k+((d&(1<<v+y)-1)>>v)])>>>16&255,w=65535&E,!(v+(b=E>>>24)<=c);){if(0===s)break e;s--,d+=r[a++]<<c,c+=8}d>>>=v,c-=v,n.back+=v}if(d>>>=b,c-=b,n.back+=b,64&g){e.msg="invalid distance code",n.mode=30;break}n.offset=w,n.extra=15&g,n.mode=24;case 24:if(n.extra){for(C=n.extra;c<C;){if(0===s)break e;s--,d+=r[a++]<<c,c+=8}n.offset+=d&(1<<n.extra)-1,d>>>=n.extra,c-=n.extra,n.back+=n.extra}if(n.offset>n.dmax){e.msg="invalid distance too far back",n.mode=30;break}n.mode=25;case 25:if(0===l)break e;if(n.offset>(h=f-l)){if((h=n.offset-h)>n.whave&&n.sane){e.msg="invalid distance too far back",n.mode=30;break}m=h>n.wnext?(h-=n.wnext,n.wsize-h):n.wnext-h,h>n.length&&(h=n.length),p=n.window}else p=o,m=i-n.offset,h=n.length;for(l-=h=l<h?l:h,n.length-=h;o[i++]=p[m++],--h;);0===n.length&&(n.mode=21);break;case 26:if(0===l)break e;o[i++]=n.length,l--,n.mode=21;break;case 27:if(n.wrap){for(;c<32;){if(0===s)break e;s--,d|=r[a++]<<c,c+=8}if(f-=l,e.total_out+=f,n.total+=f,f&&(e.adler=n.check=(n.flags?B:I)(n.check,o,f,i-f)),f=l,(n.flags?d:N(d))!==n.check){e.msg="incorrect data check",n.mode=30;break}c=d=0}n.mode=28;case 28:if(n.wrap&&n.flags){for(;c<32;){if(0===s)break e;s--,d+=r[a++]<<c,c+=8}if(d!==(4294967295&n.total)){e.msg="incorrect length check",n.mode=30;break}c=d=0}n.mode=29;case 29:S=1;break e;case 30:S=-3;break e;case 31:return-4;default:return F}return e.next_out=i,e.avail_out=l,e.next_in=a,e.avail_in=s,n.hold=d,n.bits=c,(n.wsize||f!==e.avail_out&&n.mode<30&&(n.mode<27||4!==t))&&Z(e,e.output,e.next_out,f-e.avail_out)?(n.mode=31,-4):(u-=e.avail_in,f-=e.avail_out,e.total_in+=u,e.total_out+=f,n.total+=f,n.wrap&&f&&(e.adler=n.check=(n.flags?B:I)(n.check,o,f,e.next_out-f)),e.data_type=n.bits+(n.last?64:0)+(12===n.mode?128:0)+(20===n.mode||15===n.mode?256:0),(0==u&&0===f||4===t)&&S===z?-5:S)},n.inflateEnd=function(e){var t;return e&&e.state?((t=e.state).window&&(t.window=null),e.state=null,z):F},n.inflateGetHeader=function(e,t){return e&&e.state&&0!=(2&(e=e.state).wrap)?((e.head=t).done=!1,z):F},n.inflateSetDictionary=function(e,t){var n,r=t.length;return!e||!e.state||0!==(n=e.state).wrap&&11!==n.mode?F:11===n.mode&&I(1,t,r,0)!==n.check?-3:Z(e,t,r,r)?(n.mode=31,-4):(n.havedict=1,z)},n.inflateInfo="pako inflate (from Nodeca project)"},"zlib/constants.js":function(e,t,n){"use strict";t.exports={Z_NO_FLUSH:0,Z_PARTIAL_FLUSH:1,Z_SYNC_FLUSH:2,Z_FULL_FLUSH:3,Z_FINISH:4,Z_BLOCK:5,Z_TREES:6,Z_OK:0,Z_STREAM_END:1,Z_NEED_DICT:2,Z_ERRNO:-1,Z_STREAM_ERROR:-2,Z_DATA_ERROR:-3,Z_BUF_ERROR:-5,Z_NO_COMPRESSION:0,Z_BEST_SPEED:1,Z_BEST_COMPRESSION:9,Z_DEFAULT_COMPRESSION:-1,Z_FILTERED:1,Z_HUFFMAN_ONLY:2,Z_RLE:3,Z_FIXED:4,Z_DEFAULT_STRATEGY:0,Z_BINARY:0,Z_TEXT:1,Z_UNKNOWN:2,Z_DEFLATED:8}},"zlib/messages.js":function(e,t,n){"use strict";t.exports={2:"need dictionary",1:"stream end",0:"","-1":"file error","-2":"stream error","-3":"data error","-4":"insufficient memory","-5":"buffer error","-6":"incompatible version"}},"zlib/zstream.js":function(e,t,n){"use strict";t.exports=function(){this.input=null,this.next_in=0,this.avail_in=0,this.total_in=0,this.output=null,this.next_out=0,this.avail_out=0,this.total_out=0,this.msg="",this.state=null,this.data_type=2,this.adler=0}},"zlib/gzheader.js":function(e,t,n){"use strict";t.exports=function(){this.text=0,this.time=0,this.xflags=0,this.os=0,this.extra=null,this.extra_len=0,this.name="",this.comment="",this.hcrc=0,this.done=!1}},"zlib/adler32.js":function(e,t,n){"use strict";t.exports=function(e,t,n,r){for(var o=65535&e|0,a=e>>>16&65535|0,i=0;0!==n;){for(n-=i=2e3<n?2e3:n;a=a+(o=o+t[r++]|0)|0,--i;);o%=65521,a%=65521}return o|a<<16|0}},"zlib/crc32.js":function(e,t,n){"use strict";var s=function(){for(var e=[],t=0;t<256;t++){for(var n=t,r=0;r<8;r++)n=1&n?3988292384^n>>>1:n>>>1;e[t]=n}return e}();t.exports=function(e,t,n,r){var o=s,a=r+n;e^=-1;for(var i=r;i<a;i++)e=e>>>8^o[255&(e^t[i])];return-1^e}},"zlib/inffast.js":function(e,t,n){"use strict";t.exports=function(e,t){var n,r,o,a,i,s,l=e.state,d=e.next_in,c=e.input,u=d+(e.avail_in-5),f=e.next_out,h=e.output,m=f-(t-e.avail_out),p=f+(e.avail_out-257),b=l.dmax,g=l.wsize,w=l.whave,v=l.wnext,y=l.window,k=l.hold,_=l.bits,S=l.lencode,x=l.distcode,C=(1<<l.lenbits)-1,E=(1<<l.distbits)-1;e:do{for(_<15&&(k+=c[d++]<<_,_+=8,k+=c[d++]<<_,_+=8),n=S[k&C];;){if(k>>>=r=n>>>24,_-=r,0==(r=n>>>16&255))h[f++]=65535&n;else{if(!(16&r)){if(0==(64&r)){n=S[(65535&n)+(k&(1<<r)-1)];continue}if(32&r){l.mode=12;break e}e.msg="invalid literal/length code",l.mode=30;break e}for(o=65535&n,(r&=15)&&(_<r&&(k+=c[d++]<<_,_+=8),o+=k&(1<<r)-1,k>>>=r,_-=r),_<15&&(k+=c[d++]<<_,_+=8,k+=c[d++]<<_,_+=8),n=x[k&E];;){if(k>>>=r=n>>>24,_-=r,!(16&(r=n>>>16&255))){if(0==(64&r)){n=x[(65535&n)+(k&(1<<r)-1)];continue}e.msg="invalid distance code",l.mode=30;break e}if(a=65535&n,_<(r&=15)&&(k+=c[d++]<<_,(_+=8)<r&&(k+=c[d++]<<_,_+=8)),b<(a+=k&(1<<r)-1)){e.msg="invalid distance too far back",l.mode=30;break e}if(k>>>=r,_-=r,(r=f-m)<a){if(w<(r=a-r)&&l.sane){e.msg="invalid distance too far back",l.mode=30;break e}if(s=y,(i=0)===v){if(i+=g-r,r<o){for(o-=r;h[f++]=y[i++],--r;);i=f-a,s=h}}else if(v<r){if(i+=g+v-r,(r-=v)<o){for(o-=r;h[f++]=y[i++],--r;);if(i=0,v<o){for(o-=r=v;h[f++]=y[i++],--r;);i=f-a,s=h}}}else if(i+=v-r,r<o){for(o-=r;h[f++]=y[i++],--r;);i=f-a,s=h}for(;2<o;)h[f++]=s[i++],h[f++]=s[i++],h[f++]=s[i++],o-=3;o&&(h[f++]=s[i++],1<o&&(h[f++]=s[i++]))}else{for(i=f-a;h[f++]=h[i++],h[f++]=h[i++],h[f++]=h[i++],2<(o-=3););o&&(h[f++]=h[i++],1<o&&(h[f++]=h[i++]))}break}}break}}while(d<u&&f<p);k&=(1<<(_-=(o=_>>3)<<3))-1,e.next_in=d-=o,e.next_out=f,e.avail_in=d<u?u-d+5:5-(d-u),e.avail_out=f<p?p-f+257:257-(f-p),l.hold=k,l.bits=_}},"zlib/inftrees.js":function(e,t,n){"use strict";var R=e("../utils/common"),L=[3,4,5,6,7,8,9,10,11,13,15,17,19,23,27,31,35,43,51,59,67,83,99,115,131,163,195,227,258,0,0],z=[16,16,16,16,16,16,16,16,17,17,17,17,18,18,18,18,19,19,19,19,20,20,20,20,21,21,21,21,16,72,78],F=[1,2,3,4,5,7,9,13,17,25,33,49,65,97,129,193,257,385,513,769,1025,1537,2049,3073,4097,6145,8193,12289,16385,24577,0,0],O=[16,16,16,16,17,17,18,18,19,19,20,20,21,21,22,22,23,23,24,24,25,25,26,26,27,27,28,28,29,29,64,64];t.exports=function(e,t,n,r,o,a,i,s){for(var l,d,c,u,f,h,m,p,b,g=s.bits,w=0,v=0,y=0,k=0,_=0,S=0,x=0,C=0,E=0,P=0,A=null,U=0,T=new R.Buf16(16),D=new R.Buf16(16),I=null,B=0,w=0;w<=15;w++)T[w]=0;for(v=0;v<r;v++)T[t[n+v]]++;for(_=g,k=15;1<=k&&0===T[k];k--);if(k<_&&(_=k),0===k)o[a++]=20971520,o[a++]=20971520,s.bits=1;else{for(y=1;y<k&&0===T[y];y++);for(_<y&&(_=y),w=C=1;w<=15;w++)if((C=(C<<=1)-T[w])<0)return-1;if(0<C&&(0===e||1!==k))return-1;for(D[1]=0,w=1;w<15;w++)D[w+1]=D[w]+T[w];for(v=0;v<r;v++)0!==t[n+v]&&(i[D[t[n+v]]++]=v);if(h=0===e?(A=I=i,19):1===e?(A=L,U-=257,I=z,B-=257,256):(A=F,I=O,-1),w=y,f=a,x=v=P=0,c=-1,u=(E=1<<(S=_))-1,1===e&&852<E||2===e&&592<E)return 1;for(;;){for(b=i[v]<h?(p=0,i[v]):i[v]>h?(p=I[B+i[v]],A[U+i[v]]):(p=96,0),l=1<<(m=w-x),y=d=1<<S;o[f+(P>>x)+(d-=l)]=m<<24|p<<16|b|0,0!==d;);for(l=1<<w-1;P&l;)l>>=1;if(P=0!==l?(P&l-1)+l:0,v++,0==--T[w]){if(w===k)break;w=t[n+i[v]]}if(_<w&&(P&u)!==c){for(f+=y,C=1<<(S=w-(x=0===x?_:x));S+x<k&&!((C-=T[S+x])<=0);)S++,C<<=1;if(E+=1<<S,1===e&&852<E||2===e&&592<E)return 1;o[c=P&u]=_<<24|S<<16|f-a|0}}0!==P&&(o[f+P]=w-x<<24|64<<16|0),s.bits=_}return 0}}};for(t in n)n[t].folder=t.substring(0,t.lastIndexOf("/")+1);function r(e,t){var n=t.match(/^\//)?null:e?t.match(/^\.\.?\//)?o(e.folder+t):a(e,t):o(t);if(n)return n.exports||(n.parent=e,n(r.bind(null,n),n,n.exports={})),n.exports;throw"module not found: "+t}var o=function(e){var t=[];return(e=e.split("/").every(function(e){return".."==e?t.pop():"."==e||""==e||t.push(e)})?t.join("/"):null)?n[e]||n[e+".js"]||n[e+"/index.js"]:null},a=function(e,t){return e?o(e.folder+"node_modules/"+t)||a(e.parent,t):null};return r(null,e)},decompress:function(e){this.exports||(this.exports=this.require("inflate.js"));try{return this.exports.inflate(e)}catch(e){}},hasUnityMarker:function(e){var t=10,n="UnityWeb Compressed Content (gzip)";if(t>e.length||31!=e[0]||139!=e[1])return!1;var r=e[3];if(4&r){if(t+2>e.length)return!1;if((t+=2+e[t]+(e[t+1]<<8))>e.length)return!1}if(8&r){for(;t<e.length&&e[t];)t++;if(t+1>e.length)return!1;t++}return 16&r&&String.fromCharCode.apply(null,e.subarray(t,t+n.length+1))==n+"\0"}},br:{hasUnityMarker:function(e){var t="UnityWeb Compressed Content (brotli)";if(!e.length)return!1;var n=1&e[0]?14&e[0]?4:7:1,r=e[0]&(1<<n)-1,o=1+(Math.log(t.length-1)/Math.log(2)>>3),a=1+n+2+1+2+(o<<3)+7>>3;if(17==r||a>e.length)return!1;for(var i=r+(6+(o<<4)+(t.length-1<<6)<<n),s=0;s<a;s++,i>>>=8)if(e[s]!=(255&i))return!1;return String.fromCharCode.apply(null,e.subarray(a,a+t.length))==t}}};function U(e,t=!1){var n=p.downloadProgress[e];return n||(p.downloadProgress[e]={loadingDeferred:t,started:!1,finished:!1,lengthComputable:!1,total:0,loaded:0})}function T(n,e=!1){U(n,e);var e=p.cacheControl(n),t=p.companyName&&p.productName?p.cachedFetch:p.fetchWithProgress,r=/file:\/\//.exec(n)?"same-origin":void 0;return t(n,{method:"GET",companyName:p.companyName,productName:p.productName,productVersion:p.productVersion,control:e,mode:r,onProgress:e=>x(n,e)}).then(function(e){return i=e.parsedBody,s=n,new Promise(function(e,t){try{for(var n in A){var r,o,a;if(A[n].hasUnityMarker(i))return s&&console.log('You can reduce startup time if you configure your web server to add "Content-Encoding: '+n+'" response header when serving "'+s+'" file.'),(r=A[n]).worker||(o=URL.createObjectURL(new Blob(["this.require = ",r.require.toString(),"; this.decompress = ",r.decompress.toString(),"; this.onmessage = ",function(e){e={id:e.data.id,decompressed:this.decompress(e.data.compressed)};postMessage(e,e.decompressed?[e.decompressed.buffer]:[])}.toString(),"; postMessage({ ready: true });"],{type:"application/javascript"})),r.worker=new Worker(o),r.worker.onmessage=function(e){e.data.ready?URL.revokeObjectURL(o):(this.callbacks[e.data.id](e.data.decompressed),delete this.callbacks[e.data.id])},r.worker.callbacks={},r.worker.nextCallbackId=0),a=r.worker.nextCallbackId++,r.worker.callbacks[a]=e,void r.worker.postMessage({id:a,compressed:i},[i.buffer])}e(i)}catch(e){t(e)}});var i,s}).catch(function(e){var t="Failed to download file "+n;"file:"==location.protocol?l(t+". Loading web pages via a file:// URL without a web server is not supported by this browser. Please use a local development web server to host Unity content, or use the Unity Build and Run option.","error"):console.error(t)})}function D(){var m=performance.now(),e=T(p.dataUrl);p.preRun.push(function(){p.addRunDependency("dataUrl"),e.then(function(t){var e=new TextDecoder("utf-8"),n=0;function r(){var e=(t[n]|t[n+1]<<8|t[n+2]<<16|t[n+3]<<24)>>>0;return n+=4,e}function o(e){if(A.gzip.hasUnityMarker(t))throw e+'. Failed to parse binary data file, because it is still gzip-compressed and should have been uncompressed by the browser. Web server has likely provided gzip-compressed data without specifying the HTTP Response Header "Content-Encoding: gzip" with it to instruct the browser to decompress it. Please verify your web server hosting configuration.';if(A.br.hasUnityMarker(t))throw e+'. Failed to parse binary data file, because it is still brotli-compressed and should have been uncompressed by the browser. Web server has likely provided brotli-compressed data without specifying the HTTP Response Header "Content-Encoding: br" with it to instruct the browser to decompress it. Please verify your web server hosting configuration.';throw e}var a="UnityWebData1.0\0",i=e.decode(t.subarray(0,a.length)),s=(i!=a&&o('Unknown data format (id="'+i+'")'),n+=a.length,r());for(n+s>t.length&&o("Invalid binary data file header! (pos="+n+", headerSize="+s+", file length="+t.length+")");n<s;){var l=r(),d=r(),c=(l+d>t.length&&o("Invalid binary data file size! (offset="+l+", size="+d+", file length="+t.length+")"),r()),u=(n+c>t.length&&o("Invalid binary data file path name! (pos="+n+", length="+c+", file length="+t.length+")"),e.decode(t.subarray(n,n+c)));n+=c;{c=void 0;f=void 0;var{url:c,data:f}=[{url:u,data:t.subarray(l,l+d)}][0];const h=c.replace(/^Build\/(.+?)(?:\.(gz|br))?$/,"$1");for(let e=0,t=h.indexOf("/",e)+1;0<t;e=t,t=h.indexOf("/",e)+1)p.FS_createPath(h.substring(0,e),h.substring(e,t-1),!0,!0);p.FS_createDataFile(h,null,f,!0,!0,!0)}}p.removeRunDependency("dataUrl"),p.dataUrlLoadEndTime=performance.now()-m})})}function I(){var t=performance.now();Promise.all([T(p.frameworkUrl).then(function(e){var s=URL.createObjectURL(new Blob([e],{type:"application/javascript"}));return new Promise(function(a,e){var i=document.createElement("script");i.src=s,i.onload=function(){if("undefined"==typeof unityFramework||!unityFramework){var e,t=[["br","br"],["gz","gzip"]];for(e in t){var n,r=t[e];if(p.frameworkUrl.endsWith("."+r[0]))return n="Unable to parse "+p.frameworkUrl+"!","file:"==location.protocol?void l(n+" Loading pre-compressed (brotli or gzip) content via a file:// URL without a web server is not supported by this browser. Please use a local development web server to host compressed Unity content, or use the Unity Build and Run option.","error"):(n+=' This can happen if build compression was enabled but web server hosting the content was misconfigured to not serve the file with HTTP Response Header "Content-Encoding: '+r[1]+'" present. Check browser Console and Devtools Network tab to debug.',"br"==r[0]&&"http:"==location.protocol&&(r=-1!=["localhost","127.0.0.1"].indexOf(location.hostname)?"":" Migrate your server to use HTTPS.",n="Unable to parse "+p.frameworkUrl+'!<br>If using custom web server, verify that web server is sending .br files with HTTP Response Header "Content-Encoding: br". Brotli compression may not be supported over HTTP connections.'+r),void l(n,"error"))}l("Unable to parse "+p.frameworkUrl+"! The file is corrupt, or compression was misconfigured? (check Content-Encoding HTTP Response Header on web server)","error")}var o=unityFramework;unityFramework=null,i.onload=null,URL.revokeObjectURL(s),a(o)},i.onerror=function(e){l("Unable to load file "+p.frameworkUrl+"! Check that the file exists on the remote server. (also check browser Console and Devtools Network tab to debug)","error")},document.body.appendChild(i),p.deinitializers.push(function(){document.body.removeChild(i)})})}),T(p.codeUrl)]).then(function(e){p.wasmBinary=e[1],e[0](p),p.codeDownloadTimeEnd=performance.now()-t}),D()}return new Promise(function(e,t){var n;p.SystemInfo.hasWebGL?1==p.SystemInfo.hasWebGL?(n='Your browser does not support graphics API "WebGL 2" which is required for this content.',"Safari"==p.SystemInfo.browser&&parseInt(p.SystemInfo.browserVersion)<15&&(p.SystemInfo.mobile||1<navigator.maxTouchPoints?n+="\nUpgrade to iOS 15 or later.":n+="\nUpgrade to Safari 15 or later."),t(n)):p.SystemInfo.hasWasm?(p.startupErrorHandler=t,r(0),p.postRun.push(function(){r(1),p.WebPlayer.WaitForInitialization().then(function(){delete p.startupErrorHandler,e(_),p.pageStartupTime=performance.now()})}),p.SystemInfo.hasWebGPU=!1,Promise.resolve(!1).then(function(){I()})):t("Your browser does not support WebAssembly."):t("Your browser does not support WebGL.")})}</script>
+  <script>(() => {
+    "use strict";
+    const settings = JSON.parse(document.getElementById("configuration").textContent);
+    const {copy, files, policy, game} = settings;
+    const $ = id => document.getElementById(id);
+    const canvas = $("unity-canvas");
+    const progress = $("percentage");
+    const touch = navigator.maxTouchPoints > 0 && (matchMedia("(pointer:coarse)").matches ||
+        /iPhone|iPad|Android/.test(navigator.userAgent) || navigator.platform === "MacIntel");
+    // Keep one browser input over the book. Browser IMEs own the keystrokes while it has focus.
+    const field = $("player-id");
+    let pending = 0;
+    function positionField() {
+        if (field.hidden) return;
+        const w = canvas.clientWidth, h = canvas.clientHeight;
+        const scale = Math.min(w/policy.canvasWidth,h/policy.canvasHeight);
+        const left = (w-policy.canvasWidth*scale)/2 + 393*scale;
+        const top = (h-policy.canvasHeight*scale)/2 + 327*scale;
+        const height = Math.max(26,54*scale);
+        const view = window.visualViewport;
+        const bottom = touch && view && document.activeElement === field ?
+            view.offsetTop + view.height - height - 8 : top;
+        Object.assign(field.style,{
+            left:left+"px", top:Math.max(0,Math.min(top,bottom))+"px",
+            width:612*scale+"px", height:height+"px", fontSize:Math.max(16,26*scale)+"px"
+        });
+    }
+    new ResizeObserver(positionField).observe(canvas);
+    window.visualViewport?.addEventListener("resize",positionField);
+    field.addEventListener("blur",positionField);
+    field.addEventListener("input",()=>{pending |= 1;});
+    const action = {Enter:2,Tab:4,Escape:8};
+    for (const type of ["keydown","keyup","keypress"]) {
+        window.addEventListener(type,event=>{
+            if (event.target !== field) return;
+            event.stopImmediatePropagation();
+            if (type !== "keydown" || event.isComposing || event.keyCode === 229) return;
+            if (Object.hasOwn(action,event.key)) {
+                event.preventDefault();
+                if (!event.repeat) pending |= action[event.key];
+            }
+        },true);
+    }
+    window.OrigamiReader = {
+        open(value,label,limit) {
+            pending = 0;
+            field.maxLength = limit;
+            field.setAttribute("aria-label",label);
+            field.value = value;
+            field.hidden = false;
+            positionField();
+        },
+        focus() {
+            if (!touch) field.focus({preventScroll:true});
+        },
+        read() {
+            const state = pending;
+            pending = 0;
+            return state;
+        },
+        value:()=>field.value,
+        close() {
+            field.hidden = true;
+            field.value = "";
+            canvas.focus({preventScroll:true});
+        }
+    };
+    const sources = [];
+    let failed = false;
+    let completed = 0;
+
+    function notice(message) {
+        $("warning").querySelector("span").textContent = message;
+        $("warning").hidden = false;
+    }
+    $("warning").querySelector("button").onclick = () => {
+        $("warning").hidden = true;
+        canvas.focus();
+    };
+    function stop(message, error) {
+        if (failed) return;
+        failed = true;
+        console.error("Cannot run campus", error);
+        field.hidden = true;
+        document.body.classList.remove("playing");
+        $("arrival").hidden = false;
+        $("rail").hidden = true;
+        $("expand").hidden = true;
+        progress.hidden = true;
+        $("message").textContent = message;
+        $("loading").hidden = false;
+        $("go").hidden = true;
+        $("size").hidden = true;
+        $("retry").hidden = false;
+        $("retry").focus();
+    }
+    $("retry").onclick = () => location.reload();
+
+    function update(ratio) {
+        if (failed) return;
+        const n = Math.min(100, Math.floor(100 * ratio));
+        if (n <= completed) return;
+        completed = n;
+        progress.textContent = n + "%";
+        $("rail").setAttribute("aria-valuenow", String(n));
+        $("advance").style.width = n + "%";
+    }
+
+    async function readBlock(block) {
+        const ctl = new AbortController();
+        const timer = setTimeout(()=>ctl.abort(),policy.readTimeoutMs);
+        try {
+            const r = await fetch(block.path,{signal:ctl.signal,credentials:"omit"});
+            if(!r.ok) throw new Error(block.path+" "+r.status);
+            const content = await r.blob();
+            if(content.size !== block.bytes) throw new Error("Incomplete "+block.path);
+            return content;
+        } finally { clearTimeout(timer); }
+    }
+
+    async function loadPart(block) {
+        try {
+            return await readBlock(block);
+        } catch (error) {
+            if (location.protocol === "file:" || failed) throw error;
+            await new Promise(resolve => setTimeout(resolve,policy.retryDelayMs));
+            return readBlock(block);
+        }
+    }
+
+    async function assemble() {
+        const queue = [];
+        const fragments = {};
+        let total = 0;
+        let loaded = 0;
+        for (const [name,blocks] of Object.entries(files)) {
+            fragments[name] = [];
+            for (const [index,block] of blocks.entries()) {
+                total += block.bytes;
+                queue.push({name,index,block});
+            }
+        }
+        async function read() {
+            while (queue.length && !failed) {
+                const {name,index,block} = queue.shift();
+                fragments[name][index] = await loadPart(block);
+                loaded += block.bytes;
+                update(loaded / total * policy.foldRatio);
+            }
+        }
+        await Promise.all(Array.from({length:policy.parallel}, read));
+        for (const [name,parts] of Object.entries(fragments)) {
+            const url = URL.createObjectURL(new Blob(parts, {type:"application/octet-stream"}));
+            game[name] = url;
+            sources.push(url);
+        }
+    }
+
+    function graphicsAvailable() {
+        if (!window.WebAssembly) return false;
+        const test = document.createElement("canvas").getContext("webgl2");
+        if (!test) return false;
+        test.getExtension("WEBGL_lose_context")?.loseContext();
+        return true;
+    }
+    function configureScreen() {
+        const button = $("expand");
+        if (!document.fullscreenEnabled) return;
+        button.hidden = false;
+        button.onclick = async () => {
+            try {
+                if (document.fullscreenElement) await document.exitFullscreen();
+                else await $("stage").requestFullscreen();
+            } catch (error) {
+                console.warn(error);
+                notice(copy.fullscreenUnavailable);
+            }
+            canvas.focus({preventScroll:true});
+        };
+        document.addEventListener("fullscreenchange",()=>{
+            button.title = document.fullscreenElement ? copy.leaveFull : copy.full;
+            button.setAttribute("aria-label",button.title);
+        });
+    }
+    async function begin() {
+        if (!graphicsAvailable()) return stop(copy.unsupported, "WebGL 2 unavailable");
+        await assemble();
+        if (failed) return;
+        $("message").textContent = copy.booting;
+        game.autoSyncPersistentDataPath = true;
+        game.arguments = touch ? ["-service","ncut","-touch"] : ["-service","ncut"];
+        game.devicePixelRatio = Math.min(devicePixelRatio || 1,
+            (touch ? policy.touchPixels : policy.desktopPixels) / Math.max(innerWidth,innerHeight));
+        game.showBanner = (message,level) => {
+            if (level === "error") stop(copy.failed,message);
+            else console.warn(message);
+        };
+        game.print = message => {
+            if (String(message).includes("IndexedDB is not available")) notice(copy.storageError);
+            console.log(message);
+        };
+        canvas.addEventListener("contextmenu", event => event.preventDefault());
+        canvas.addEventListener("webglcontextlost",()=>stop(copy.runtime,"WebGL context lost"));
+        await createUnityInstance(canvas, game, value =>
+            update(policy.foldRatio + (1-policy.foldRatio)*value));
+        if (failed) return;
+        update(1);
+        await new Promise(resolve => requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+        $("flight").pause();
+        $("arrival").hidden = true;
+        document.body.classList.add("playing");
+        configureScreen();
+        canvas.focus({preventScroll:true});
+    }
+
+    const clip=$("flight"), pause=$("pause");
+    function syncPreview(){
+        pause.textContent=clip.paused ? "▶" : "Ⅱ";
+        pause.title=clip.paused ? "播放预览" : "暂停预览";
+        pause.setAttribute("aria-label",pause.title);
+    }
+    function playClip(){
+        if (!clip.src) clip.src="autumn.mp4";
+        clip.play().catch(syncPreview);
+    }
+    clip.onpause=clip.onplay=syncPreview;
+    clip.onerror=()=>{pause.hidden=true;clip.removeAttribute("src");clip.load()};
+    pause.onclick=()=>clip.paused ? playClip() : clip.pause();
+    if(!matchMedia("(prefers-reduced-motion:reduce)").matches && !navigator.connection?.saveData && !touch) playClip();
+    $("go").onclick=()=>{
+        $("go").hidden=true;
+        $("loading").hidden=false;
+        begin().catch(error => stop(location.protocol === "file:" ? copy.offline : copy.failed,error))
+          .finally(()=> sources.forEach(url=>URL.revokeObjectURL(url)));
+    };
+})();
+</script>
+</body>
+</html>
